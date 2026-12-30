@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あおちゃん 今日のお知らせ</title>
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body { background: #3a2414; color: #fff; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; }
+  h1 { font-size: 16px; margin: 0; }
+  p { margin: 0; font-size: 13px; opacity: .85; line-height: 1.45; }
+  textarea { font: inherit; font-size: 16px; min-height: 120px; border-radius: 10px; border: 0; padding: 8px; resize: vertical; }
+  label { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  select { font: inherit; border-radius: 8px; padding: 2px 6px; }
+  button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; cursor: pointer; padding: 12px; font-size: 17px; }
+  #save { background: #ff7a9a; color: #fff; box-shadow: 0 3px 0 #b8466a; }
+  #now { background: #fff; color: #b8466a; }
+  #state { font-size: 13px; line-height: 1.4; }
+  .ok { color: #9ff5b8; } .ng { color: #ffd48a; }
+</style>
+</head>
+<body>
+<h1>あおちゃんに言ってほしいこと</h1>
+<p>1行に1つずつ書きます。あおちゃんが、決めた間かくで順番に、大きな文字と声で言います。</p>
+<textarea id="lines" placeholder="例）今日はバラのギフトを集めてるわん！&#10;フォローしてくれたらうれしいわん"></textarea>
+<label>言う間かく <select id="every"><option value="3">3分ごと</option><option value="5" selected>5分ごと</option><option value="10">10分ごと</option><option value="15">15分ごと</option><option value="30">30分ごと</option><option value="0">止める</option></select></label>
+<button id="save">保存して、あおちゃんに送る</button>
+<button id="now">いますぐ1つ言ってもらう</button>
+<div id="state">あおちゃんをさがしています…</div>
+<script>
+{
+  // Sends today's lines to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
+  const KEY = 'aochan2d:say';
+  const $ = id => document.getElementById(id);
+  let chan = null; try { chan = new BroadcastChannel('aochan-say'); } catch {}
+  let lastSeen = 0;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const d = read(); if (d){ $('lines').value = (d.lines || []).join('\n'); $('every').value = String(d.every ?? 5); }
+  const collect = () => ({lines: $('lines').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 60)), every: Number($('every').value), at: Date.now()});
+  const send = m => { try { chan && chan.postMessage(m); } catch {} };
+  $('save').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); $('save').textContent = '送りました（' + v.lines.length + '行）'; setTimeout(() => $('save').textContent = '保存して、あおちゃんに送る', 1600); };
+  $('now').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); send({type: 'say-now'}); };
+  if (chan) chan.onmessage = ev => { if (ev.data && ev.data.type === 'say-here') lastSeen = Date.now(); };
+  const show = () => { const el = $('state');
+    if (!chan){ el.className = 'ng'; el.textContent = 'このブラウザでは使えません'; return; }
+    if (Date.now() - lastSeen > 5000){ el.className = 'ng'; el.textContent = 'あおちゃんが見つかりません。OBS であおちゃんのソースが動いているか、同じ GitHub Pages から開いているか確かめてください'; }
+    else { el.className = 'ok'; el.textContent = 'あおちゃんとつながっています'; } };
+  setInterval(() => { send({type: 'say-ping'}); show(); }, 2000);
+  send({type: 'say-ping'}); show();
+}
+</script>
+</body>
+</html>
