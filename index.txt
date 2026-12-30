@@ -79,6 +79,16 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 /* bubble */
 #bubble{position:absolute;left:0;top:0;z-index:7;max-width:min(300px,70%);background:#fff;color:#2b1a10;border-radius:18px;padding:8px 14px 10px;font-weight:800;font-size:17px;line-height:1.35;box-shadow:0 4px 0 rgba(120,60,10,.18);opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:none}
 #bubble.on{opacity:1}
+/* tall screen (vertical stream): ranking on top, everything larger */
+body.tall #hud,body.tall #board,body.tall #feed{zoom:1.8}
+body.tall #board{top:56px;bottom:auto;left:8px;right:8px;width:auto;font-size:14px}
+body.tall #board li{font-size:14px}
+body.tall #feed{top:34%;bottom:auto;right:8px;width:min(300px,60%)}
+body.tall #toast{top:40%}
+body.tall #bar{height:18px}
+body.tall #bubble{font-size:30px;max-width:min(640px,84%);padding:12px 22px 14px;border-radius:26px}
+body.tall #bubble .to{font-size:20px}
+body.tall #bubble .to img{width:28px;height:28px}
 #bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;border:7px solid transparent;border-top:12px solid #fff;transform:translateX(-50%)}
 #bubble .to{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#9a6a44;margin-bottom:2px}
 #bubble .to img{width:18px;height:18px;border-radius:50%;object-fit:cover}
@@ -647,10 +657,14 @@ let face = 1, mode = 'idle', modeT = 2, spinT = 0, lastEvent = performance.now()
 let runPath = [], runSpeed = 1, runTol = 0.45, runEnd = 'down';
 const MOVING = new Set(['walk', 'goto', 'run', 'fetch', 'back', 'sniff']);
 const W = () => host.clientWidth, H = () => host.clientHeight;
-const floorTop = () => H() * (document.body.classList.contains('ov') ? 0.35 : 0.58), floorBot = () => H() * 0.93;
+// a tall screen (vertical stream): the ranking goes to the top and あおちゃん walks along the bottom, bigger
+const tall = () => H() > W() * 1.2;
+const floorTop = () => H() * (tall() ? 0.74 : document.body.classList.contains('ov') ? 0.35 : 0.58), floorBot = () => H() * (tall() ? 0.95 : 0.93);
+function layout(){ document.body.classList.toggle('tall', tall()); }
+addEventListener('resize', layout); setTimeout(layout, 0);
 const depth = () => 0.82 + 0.28 * clamp((pos.y - floorTop()) / Math.max(1, floorBot() - floorTop()), 0, 1);
 const DOGX = clamp(parseFloat(Q.get('dog') || '1') || 1, 0.5, 3);   // ?dog=1.6 makes あおちゃん bigger without scaling the rest
-const size = () => 230 * STAGES[stage].scale * depth() * clamp(Math.min(W(), H() * 1.4) / 700, 0.6, 1.5) * DOGX;
+const size = () => 230 * STAGES[stage].scale * depth() * (tall() ? clamp(W() / 430, 0.6, 2.8) : clamp(Math.min(W(), H() * 1.4) / 700, 0.6, 1.5)) * DOGX;
 function pickTarget(near){
   const s = size();
   if (near){ target.x = clamp(pos.x + (Math.random() - 0.5) * s * 1.6, s * 0.5, W() - s * 0.5); target.y = clamp(pos.y + (Math.random() - 0.5) * s * 0.4, floorTop(), floorBot()); return; }
