@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あおちゃん配信オーバーレイ</title>
+<meta name="claude:search" content="ライブ配信の画面に重ねて使う、2Dの子犬キャラクターの試作ページ。飼い主の用意した画像のオレンジ色のふわふわの小型犬が画面の中を歩き回り、視聴者のコメントや入室にふきだしで返事をし、配信者とも文字や声で会話する。タップとギフトでなつき度が上がると、その視聴者への話し方が丁寧からべったりまで変わり、犬自身も子犬から5段階で成長する。ボタンで入室やコメントを試せる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4e6,#1d1410);--panel:light-dark(#ffffff,#2a1d17);--ink:light-dark(#2b1a10,#fbeee2);--soft:light-dark(#7a5a44,#c9ad98);--acc:#f07a1a;--acc2:#e8344e;--line:light-dark(#f0d9c2,#4a3428);--fur:#ee9a4c;--fur2:#e0863a;--light:#ffcf96;--cream:#fff0dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+p{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:20px 16px 32px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;border-radius:22px;overflow:hidden;min-height:460px;height:min(74vh,660px);touch-action:manipulation;user-select:none;cursor:crosshair;
+  background:linear-gradient(#bfe6ff 0 52%,#cdeec0 52% 100%)}
+#stage::before{content:"";position:absolute;left:0;right:0;top:52%;height:6px;background:#a9dc96}
+.ol{position:absolute;pointer-events:none;color:#fff;text-shadow:0 2px 6px rgba(80,30,0,.6);z-index:5}
+#hud{left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#hud .nm{font-weight:800;font-size:24px;line-height:1.1}
+#hud .st{font-size:15px}
+#hud .cnt{font-weight:800;font-size:30px;text-align:right;line-height:1}
+#hud .cnt small{display:block;font-size:13px;font-weight:500}
+#board{left:12px;bottom:36px;width:min(250px,46%);background:rgba(70,30,5,.42);border-radius:14px;padding:8px 10px;font-size:13px;text-shadow:none}
+#board h3{margin:0 0 4px;font-size:13px;font-weight:800}
+#board ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#board li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+#board li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board li i{grid-column:1/-1;height:4px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+#board li i b{display:block;height:100%;background:#ff7a9a}
+#bar{left:14px;right:14px;bottom:14px;height:12px;border-radius:9px;background:rgba(255,255,255,.45);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .25s}
+#ownerFx{left:50%;top:42%;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;text-align:center;background:linear-gradient(160deg,rgba(255,214,90,.96),rgba(255,140,170,.95));color:#5a2a00;border-radius:22px;padding:14px 30px 16px;box-shadow:0 0 0 4px #fff,0 10px 40px rgba(255,180,60,.7);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1);text-shadow:none;z-index:8;max-width:90%}
+#ownerFx.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#ownerFx .oc{font-size:clamp(30px,6vw,54px);line-height:1;animation:crownBob 1s ease-in-out infinite alternate}
+@keyframes crownBob{to{transform:translateY(-6px) rotate(-6deg)}}
+#ownerFx b{display:block;font-size:clamp(22px,4.6vw,40px);font-weight:900;letter-spacing:.06em}
+#ownerFx div#ownerName{font-size:clamp(16px,3vw,26px);font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ownerFx small{display:block;font-size:clamp(13px,2.2vw,18px);font-weight:800;margin-top:4px;color:#8a1f3d}
+#board li.owner span:first-child::after{content:' 👑飼い主';color:#ffd54a;font-weight:800}
+#toast{left:50%;top:15%;transform:translate(-50%,-50%) scale(.6);opacity:0;font-weight:800;font-size:clamp(18px,3.4vw,30px);background:rgba(232,52,78,.88);border-radius:999px;padding:4px 18px;text-shadow:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#feed{right:12px;bottom:36px;width:min(240px,44%);display:grid;gap:4px;justify-items:end;font-size:13px;text-shadow:none}
+#feed div{background:rgba(70,30,5,.42);border-radius:10px;padding:3px 9px;animation:fade 5s forwards;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+/* dog: the user's own picture, moved as a whole */
+#dog{position:absolute;left:0;top:0;width:200px;height:183px;z-index:6;will-change:transform;cursor:pointer}
+#dog .flip{position:relative;width:100%;height:100%;transform-origin:50% 100%}
+#pose{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+#pose img,#pose canvas{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;-webkit-user-drag:none}
+#dog .shadow{position:absolute;left:14%;right:14%;bottom:-5px;height:14%;max-height:22px;border-radius:50%;background:rgba(60,40,10,.2);z-index:-1}
+#dog.sleeping #pose{filter:brightness(.94)}
+#dog #pose canvas{transition:opacity .14s}
+#dog.posed #pose canvas{opacity:0}
+#dog.posed #pose>img:not(#poseImg){visibility:hidden}
+#poseImg{position:absolute;inset:0}
+#poseImg[hidden]{display:none}
+#spr{position:absolute;pointer-events:none;opacity:0;transition:opacity .14s}
+#spr.on{opacity:1}
+#spr i{position:absolute;inset:0;background-repeat:no-repeat}
+#spr i.b{opacity:0}
+#ball{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 13%),linear-gradient(#ff5a5f 0 46%,#fff 46% 54%,#3fa9f5 54%);box-shadow:inset -3px -4px 0 rgba(0,0,0,.15),0 3px 0 rgba(0,0,0,.12)}
+.acc{display:none;position:absolute;pointer-events:none;z-index:2}
+.crown{left:59.5%;top:1%;width:17%}
+.crown svg{width:100%;display:block;filter:drop-shadow(0 2px 2px rgba(120,80,0,.4))}
+.spark{inset:-8%;}
+.spark i{position:absolute;color:#ffe066;font-style:normal;font-size:20px;text-shadow:0 0 6px #fff3b0;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+#dog[data-stage="2"] .s2,#dog[data-stage="3"] .s2,#dog[data-stage="4"] .s2,#dog[data-stage="3"] .s3,#dog[data-stage="4"] .s3{display:block}
+#dog[data-stage="4"] #pose img{filter:drop-shadow(0 0 12px rgba(255,214,90,.95))}
+#zzz{position:absolute;right:4%;top:-8%;font-weight:800;color:#6a7fd0;font-size:22px;display:none;text-shadow:none}
+#dog.sleeping #zzz{display:block;animation:zz 2s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+/* bubble */
+#bubble{position:absolute;left:0;top:0;z-index:7;max-width:min(300px,70%);background:#fff;color:#2b1a10;border-radius:18px;padding:8px 14px 10px;font-weight:800;font-size:17px;line-height:1.35;box-shadow:0 4px 0 rgba(120,60,10,.18);opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:none}
+#bubble.on{opacity:1}
+#bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;border:7px solid transparent;border-top:12px solid #fff;transform:translateX(-50%)}
+#bubble .to{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#9a6a44;margin-bottom:2px}
+#bubble .to img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+#bubble .to b{background:#ffe1e8;color:#c2264f;border-radius:6px;padding:0 5px;font-weight:800}
+.heart{position:absolute;z-index:4;pointer-events:none;font-size:22px;animation:rise 1.6s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-120px) scale(1.2)}}
+/* panel */
+aside{display:flex;flex-direction:column;gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+section h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row+.row{margin-top:8px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.gift{background:#d63384}
+button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.stages{display:grid;gap:6px}
+.stages button{display:flex;justify-content:space-between;gap:8px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:500;text-align:start}
+.stages button.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+input[type=color]{width:56px;height:40px;border:0;background:none;padding:0}
+input[type=text],input[type=number],select{width:11em;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 10px}
+input[type=number]{width:6em}
+.say{display:flex;gap:8px}.say input{flex:1;width:auto}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:5px 4px;border-bottom:1px solid var(--line)}
+td.n{text-align:end;font-variant-numeric:tabular-nums}
+#log{max-height:180px;overflow:auto;font-size:14px;display:grid;gap:4px}
+#log div{border-bottom:1px solid var(--line);padding-bottom:3px}
+#log small{color:var(--soft)}
+code{overflow-wrap:anywhere;font-size:13px}
+pre{overflow-x:auto;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:10px;padding:10px;font-size:13px;margin:6px 0 0}
+.pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pill.ok{background:#2f9e5a;color:#fff}
+#io{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);background:#fff;color:#3b2a1a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:16px;display:none;z-index:50}
+#io.on{display:block}
+#io h2{font-size:16px;margin:0 0 6px}
+#io p{font-size:12px;margin:4px 0 8px;line-height:1.6}
+#io textarea{width:100%;height:150px;font:12px ui-monospace,Menlo,monospace;border-radius:10px;padding:8px}
+#io button{margin:8px 6px 0 0}
+.warn{font-size:13px;color:#a33;background:#fff0f0;border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.6}
+#obsOut{overflow-wrap:anywhere;font-size:12px;min-height:2.4em}
+body.ov{background:transparent}
+body.ov header,body.ov aside{display:none}
+body.ov main{display:block;max-width:none;padding:0;height:100vh}
+body.ov #stage{height:100vh;min-height:0;border-radius:0;background:transparent}
+body.ov #stage::before{display:none}
+body.ov.green #stage{background:#00ff00}
+body.nohud #hud,body.nohud #bar{display:none}
+body.noboard #board{display:none}
+@media(prefers-reduced-motion:reduce){#tail,#body,#eyesOpen,.leg,#dog.walk #body{animation:none!important}#toast,#bar i{transition:none}#feed div,.heart{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <header style="margin-bottom:12px">
+      <h1>あおちゃん配信オーバーレイ</h1>
+      <p class="note" style="margin:0">あおちゃんをクリックで1タップ、ほかの場所をクリックするとそこへ歩いていきます。コメントや入室に返事をして、なつき度で話し方が変わります。</p>
+    </header>
+    <div id="stage" aria-label="あおちゃんが歩き回る画面">
+      <div id="hud" class="ol"><div><div class="nm" id="hName">あおちゃん</div><div class="st" id="hStage">ステージ1 子犬</div></div><div class="cnt"><span id="hCount">0</span><small>成長ポイント</small></div></div>
+      <div id="board" class="ol"><h3>なつき度ランキング</h3><ol id="boardList"></ol></div>
+      <div id="feed" class="ol"></div>
+      <div id="bar" class="ol"><i id="barFill"></i></div>
+      <div id="toast" class="ol"></div>
+      <div id="ownerFx" class="ol" aria-live="polite"><div class="oc">👑</div><b>飼い主変更！</b><div id="ownerName"></div><small id="ownerSub"></small></div>
+      <div id="bubble"><div class="to" id="bTo" hidden></div><div id="bText"></div></div>
+      <div id="dog" data-face="normal" data-stage="0" role="button" aria-label="あおちゃん。押すとタップ">
+        <div class="shadow"></div>
+        <div class="flip" id="flip"></div>
+        <div id="zzz">z z</div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <section>
+      <h2>配信者と話す</h2>
+      <div class="say"><input type="text" id="sText" placeholder="あおちゃんに話しかける" maxlength="80"><button id="sSend">話す</button></div>
+      <div class="row" style="margin-top:8px"><button id="mic" class="alt">マイクで話す</button><button id="tts" class="alt">読み上げ オフ</button></div>
+      <p class="note" id="micNote">「おいで」「おすわり」「ジャンプ」「おやすみ」で動きます。マイクはChromeで手元のファイルを開いたときに使えます。</p>
+    </section>
+    <section>
+      <h2>視聴者の動きを試す</h2>
+      <label>視聴者<select id="who"></select></label>
+      <div class="say"><input type="text" id="cText" placeholder="コメントを入れる" maxlength="80"><button id="cSend">コメント</button></div>
+      <div class="row" style="margin-top:8px">
+        <button id="t1">+1タップ</button><button id="t10">+10タップ</button><button id="t100">+100タップ</button>
+      </div>
+      <div class="row">
+        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="ownerReset" class="alt">飼い主をリセット</button>
+      </div>
+      <div class="row">
+        <button id="j1" class="alt">1人入室</button><button id="j5" class="alt">5人入室</button><button id="cm" class="alt">ランダムなコメント</button>
+      </div>
+      <p class="note" style="margin-top:10px">コメントで動かす（選んだ視聴者のコメントとして送ります）</p>
+      <div class="row" id="cmdRow"></div>
+      <div class="row">
+        <button id="auto" class="alt">配信っぽく自動</button><button id="reset" class="alt">リセット</button>
+      </div>
+      <p class="note">1タップ = 1ポイント、ギフト1コイン = 10ポイント。成長もなつき度も同じポイントで増えます。</p>
+    </section>
+    <section>
+      <h2>返事のしかた</h2>
+      <label>返事を作る<select id="aiMode"><option value="mock">お試し（決まった返事）</option><option value="ai">AI（つなぎ役経由）</option></select></label>
+      <p class="note">つなぎ役: <span class="pill" id="wsState">つながっていません</span></p>
+      <label>コメントへの返事の間隔（秒）<input type="number" id="gap" min="2" max="60" value="6"></label>
+      <label>同じ人への返事の間隔（秒）<input type="number" id="cool" min="5" max="300" value="30"></label>
+      <p class="note">返事がたまりすぎないよう、待っている返事は3件までにして、質問やあおちゃんへの呼びかけ、なつき度の高い人を先にします。AIが返事できないときは決まった返事に切り替えます。</p>
+      <h2 style="margin-top:14px">あおちゃんの発言</h2>
+      <div id="log"></div>
+    </section>
+    <section>
+      <h2>進化の段階</h2>
+      <div class="stages" id="stages"></div>
+    </section>
+    <section>
+      <h2>視聴者ごとのなつき度と話し方</h2>
+      <table><thead><tr><th>視聴者</th><th>いる</th><th>なつき度</th><th>話し方</th><th class="n">コイン</th></tr></thead><tbody id="vtab"></tbody></table>
+      <p class="note" id="lvNote"></p>
+    </section>
+    <section>
+      <h2>見た目</h2>
+      <label>名前<input type="text" id="cName" value="あおちゃん" maxlength="16"></label>
+      <p class="note" style="margin:4px 0 6px">動きごとの絵は、ここで選ぶか、画面にドラッグするだけで入ります。sit.png・down.png・run_1.png・run_2.png・sleep.png・paw.png・roll.png という名前で index.html と同じフォルダに置いておけば、開いたときに自動で使います。ない動きは1枚の絵を曲げて動かします。</p>
+      <div id="poseSlots"></div>
+      <div id="clipNote" class="note">動画の動き: 読み込み中</div>
+      <label>別の絵にする<input type="file" id="cImg" accept="image/png,image/webp,image/gif"></label>
+      <label>背景<select id="cBg"><option value="normal">いつもの</option><option value="transparent">透過（OBS用）</option><option value="green">グリーンバック</option></select></label>
+      <p class="note">いまはもらったあおちゃんの画像をそのまま使い、しっぽ・首・まばたき・口だけを動かしています（<code>flat=1</code> で動きなし）。別の絵は背景を抜いたPNGがきれいです。背景を変えると配信用の表示（操作パネルなし）になり、Escキーで戻ります。</p>
+    </section>
+    <section>
+      <h2>OBS に貼る URL を作る</h2>
+      <p class="note" style="margin-top:0">自分のサーバーなしで、TikTok LIVE のタップ・ギフト・コメント・入室を直接受け取ります。</p>
+      <label>TikTok のユーザー名<input type="text" id="oUser" placeholder="@ のあと" autocomplete="off" spellcheck="false"></label>
+      <label>受け取り方<select id="oSrc"><option value="tikfinity">TikFinity（無料のアプリを配信するパソコンで起動）</option><option value="euler">Euler Stream（アプリなし。無料のキーが必要）</option></select></label>
+      <div id="oKeyRow" hidden><label>Euler Stream の API キー<input type="text" id="oKey" autocomplete="off" spellcheck="false"></label>
+      <div class="warn">キーは URL の中に入ります。この URL は配信画面に映したり、人に送ったりしないでください。見た人があなたのキーで、1日の無料回数を使えてしまいます。もれたときは Euler Stream でキーを作り直してください。</div></div>
+      <pre id="obsOut"></pre>
+      <div class="row"><button id="obsCopy">URL をコピー</button><button id="ioOpen" class="alt">記録の書き出し・読み込み</button></div>
+      <p class="note">なつき度と飼い主は、OBS のブラウザの中にユーザー名ごとに残ります。OBS でソースを「対話」で開いて Shift+E を押すと、記録の書き出し・読み込みが出ます。このページのいまの場所から URL を作るので、ファイルを置いた場所（GitHub Pages など）で開いてから作ってください。</p>
+    </section>
+    <section>
+      <h2>本物の配信とつなぐ口</h2>
+<pre>node bridge.mjs あなたのTikTokユーザー名
+OBS:    http://localhost:8787/?overlay=1
+Chrome: http://localhost:8787/?remote=1&amp;tts=1  （マイクと読み上げ用）</pre>
+      <p class="note">AIの返事や、マイクで話すページを使うときは、手元のつなぎ役（bridge.mjs）から開きます。TikTok の受け取りだけなら、上の URL で足ります。使い方は README.md にあります。</p>
+    </section>
+  </aside>
+</main>
+<div id="io" role="dialog" aria-label="記録の書き出しと読み込み">
+  <h2>なつき度と飼い主の記録</h2>
+  <p>書き出した文字をメモ帳などに保存しておくと、別のパソコンや OBS に移せます。読み込むと、いまの記録は置きかわります。Shift+E で開け閉めできます。</p>
+  <textarea id="ioText" spellcheck="false" placeholder="ここに書き出した文字が出ます。読み込むときは、ここに貼ってください"></textarea>
+  <div><button id="ioOut">書き出す</button><button id="ioFile" class="alt">ファイルで保存</button><button id="ioIn" class="alt">読み込む</button><button id="ioClose" class="alt">閉じる</button> <span id="ioMsg" class="note"></span></div>
+</div>
+<script src="tiktok-direct.js"></script>
+<script>
+// photo-avatar: moves the one picture on a bending mesh (copied from aochan-layers/photo-avatar.js)
+// 写真（イラスト）1枚をそのまま変形させて動かすアバター（Live2D風）。
+// WebGL1 で画像をこまかいメッシュに貼り、頭・耳・しっぽ・あごを「重み」で動かす。
+// まばたき（まぶた）と開いた口は、元の画像の毛を使って上から重ねる。
+
+// あおちゃんの画像（1312×1199）用の設定。別の画像でも数字を変えれば使える。
+const AOCHAN_RIG = {
+  size: [1312, 1199],
+  neck: [930, 640],
+  head: { c: [950, 330], r: [335, 305], soft: 110 },
+  face: { c: [1035, 425], r: [190, 150], soft: 90 },
+  tail: { c: [300, 420], r: [290, 290], soft: 80, base: [580, 600] },
+  ears: [
+    { c: [735, 165], r: [95, 115], soft: 45, base: [775, 255] },
+    { c: [1080, 110], r: [90, 105], soft: 45, base: [1090, 215] }
+  ],
+  // 目：中心・半径（横, 縦）・傾き（ラジアン）
+  eyes: [{ c: [935, 417], r: [64, 54], a: -0.1 }, { c: [1126, 382], r: [34, 46], a: 0.06 }],
+  // 口：左の端・右の端・真ん中の一番下
+  mouth: { L: [992, 497], R: [1124, 485], bend: 15, open: 36 },
+  chin: { c: [1058, 545], r: [100, 36], soft: 75 }
+};
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const ellW = (e, x, y) => {
+  const d = Math.hypot((x - e.c[0]) / e.r[0], (y - e.c[1]) / e.r[1]);
+  return 1 - smooth(1, 1 + e.soft / Math.min(e.r[0], e.r[1]), d);
+};
+const rot = (x, y, cx, cy, a) => { const c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy; return [cx + dx * c - dy * s, cy + dx * s + dy * c]; };
+
+function createPhotoAvatar(gl, source, rig = AOCHAN_RIG, opts = {}) {
+  const [W, H] = rig.size;
+  const step = opts.step || 10;
+  const M = rig.mouth;
+  const mouthY = x => { const t = (x - M.L[0]) / (M.R[0] - M.L[0]); return M.L[1] + (M.R[1] - M.L[1]) * t + M.bend * 4 * t * (1 - t); };
+
+  // ---- 頂点ごとの重みを先に計算 ----
+  const nx = Math.ceil(W / step) + 1, ny = Math.ceil(H / step) + 1;
+  const N = nx * ny;
+  const base = new Float32Array(N * 2), uv = new Float32Array(N * 2), pos = new Float32Array(N * 2);
+  const wHead = new Float32Array(N), wFace = new Float32Array(N), wTail = new Float32Array(N), wChin = new Float32Array(N), wCorn = new Float32Array(N);
+  const wEar = rig.ears.map(() => new Float32Array(N)), wEye = rig.eyes.map(() => new Float32Array(N));
+  const legs = rig.legs || [], wLeg = legs.map(() => new Float32Array(N));   // added: legs swing around the hip
+  const tb = rig.tail.base, tailLen = Math.hypot(rig.tail.c[0] - tb[0], rig.tail.c[1] - tb[1]);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, x = Math.min(W, i * step), y = Math.min(H, j * step);
+    base[k * 2] = x; base[k * 2 + 1] = y; uv[k * 2] = x / W; uv[k * 2 + 1] = y / H;
+    wHead[k] = ellW(rig.head, x, y);
+    wFace[k] = ellW(rig.face, x, y);
+    wTail[k] = ellW(rig.tail, x, y) * smooth(0, tailLen * 0.9, Math.hypot(x - tb[0], y - tb[1]));
+    wChin[k] = ellW(rig.chin, x, y) * smooth(mouthY(x) + 2, mouthY(x) + 12, y) * (x > M.L[0] - 30 && x < M.R[0] + 30 ? 1 : smooth(M.R[0] + 60, M.R[0] + 30, x) * smooth(M.L[0] - 60, M.L[0] - 30, x));
+    wCorn[k] = Math.max(ellW({ c: M.L, r: [26, 22], soft: 18 }, x, y), ellW({ c: M.R, r: [22, 20], soft: 16 }, x, y));
+    rig.ears.forEach((e, n) => { wEar[n][k] = ellW(e, x, y); });
+    legs.forEach((g, n) => { wLeg[n][k] = ellW(g, x, y) * smooth(g.hip[1], g.hip[1] + 90, y); });
+    rig.eyes.forEach((e, n) => { const d = Math.hypot((x - e.c[0]) / e.r[0], (y - e.c[1]) / e.r[1]); wEye[n][k] = 1 - smooth(0.45, 0.85, d); });
+  }
+  const idx = [];
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const index = N > 65535 ? new Uint32Array(idx) : new Uint16Array(idx);
+  const uintExt = N > 65535 ? gl.getExtension('OES_element_index_uint') : null;
+
+  // ---- 1点を動かす（メッシュと重ねる部品で同じ式を使う）----
+  const P = { yaw: 0, pitch: 0, roll: 0, blinkL: 0, blinkR: 0, jaw: 0, smile: 0, lookX: 0, lookY: 0, browUp: 0, wag: 0 };
+  const S = { t: 0, tailA: 0, earA: [0, 0], breath: 0, legA: legs.map(() => 0) };
+  function deform(x, y, w, o = {}) {
+    if (w.legs) for (let n = 0; n < legs.length; n++) if (w.legs[n] > 0.001) [x, y] = rot(x, y, legs[n].hip[0], legs[n].hip[1], S.legA[n] * w.legs[n]);
+    // w = { head, face, tail, chin, corn, ears[], eyes[] }
+    const yawPx = P.yaw / 0.8 * 24, pitchPx = P.pitch / 0.5 * 18;
+    if (w.tail > 0.001) [x, y] = rot(x, y, tb[0], tb[1], S.tailA * w.tail);
+    for (let n = 0; n < rig.ears.length; n++) if (w.ears[n] > 0.001) [x, y] = rot(x, y, rig.ears[n].base[0], rig.ears[n].base[1], S.earA[n] * w.ears[n]);
+    x += yawPx * w.face; y += pitchPx * w.face * 0.8;
+    if (o.chin !== false) y += P.jaw * M.open * w.chin;
+    y -= P.smile * 6 * w.corn;
+    if (o.gaze !== false) for (let n = 0; n < rig.eyes.length; n++) { x += P.lookX * 6 * w.eyes[n]; y -= P.lookY * 5 * w.eyes[n]; }
+    if (w.head > 0.001) {
+      [x, y] = rot(x, y, rig.neck[0], rig.neck[1], P.roll * 0.45 * w.head);
+      x += yawPx * 0.4 * w.head; y += (pitchPx * 0.5 - P.jaw * 3) * w.head;
+    }
+    y += (H - y) * -S.breath;
+    return [x, y];
+  }
+  const weightsAt = (x, y) => ({
+    head: ellW(rig.head, x, y), face: ellW(rig.face, x, y), tail: 0, chin: 0, corn: 0,
+    ears: rig.ears.map(e => ellW(e, x, y)), eyes: rig.eyes.map(() => 0)
+  });
+
+  // ---- WebGL ----
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  const VS = `attribute vec2 aPos; attribute vec2 aUV; uniform vec4 uView; varying vec2 vUV;
+    void main(){ vUV = aUV; vec2 p = aPos * uView.xy + uView.zw; gl_Position = vec4(p.x, -p.y, 0.0, 1.0); }`;
+  const FS = `precision mediump float; uniform sampler2D uTex; varying vec2 vUV; void main(){ gl_FragColor = texture2D(uTex, vUV); }`;
+  // 重ねる部品：vUV = 元の画像での位置（ピクセル）
+  const FS2 = `precision highp float; uniform sampler2D uTex; uniform vec2 uSize; varying vec2 vUV;
+    uniform int uKind; uniform vec2 uC; uniform vec2 uR; uniform float uA; uniform float uClose;
+    uniform vec2 uL; uniform vec2 uRt; uniform float uBend; uniform float uOpen;
+    vec4 tex(vec2 px){ return texture2D(uTex, px / uSize); }
+    void main(){
+      vec2 p = vUV * uSize;
+      if (uKind == 0) {
+        float c = cos(-uA), s = sin(-uA);
+        vec2 d = p - uC; vec2 l = vec2(d.x * c - d.y * s, d.x * s + d.y * c);
+        float e = length(l / uR);
+        if (e > 1.32) discard;
+        float k = clamp(1.0 - (l.x / uR.x) * (l.x / uR.x), 0.0, 1.0);
+        if (l.y > 0.0 && e > 1.06) discard;
+        float y0 = -uR.y * 1.15 + uClose * uR.y * 2.05;
+        float lid = y0 + uR.y * 0.22 * k * min(uClose * 2.5, 1.0);
+        float low = 1e5;
+        bool upper = l.y <= lid;
+        if (!upper) discard;
+        vec2 srcL = upper ? vec2(l.x, l.y - (lid + uR.y * 1.15) - uR.y * 0.12) : vec2(l.x, l.y + (uR.y * 1.15 - low) + uR.y * 0.12);
+        float cc = cos(uA), ss = sin(uA);
+        vec2 src = uC + vec2(srcL.x * cc - srcL.y * ss, srcL.x * ss + srcL.y * cc);
+        vec4 colUp = tex(src);
+        float rowY = l.y; float ex = uR.x * 1.14 * sqrt(max(0.0, 1.0 - min(0.85, (rowY / (uR.y * 1.32)) * (rowY / (uR.y * 1.32)))));
+        vec2 pl = uC + vec2(-ex * cc - rowY * ss, -ex * ss + rowY * cc), pr = uC + vec2(ex * cc - rowY * ss, ex * ss + rowY * cc);
+        vec4 colSide = mix(tex(pl), tex(pr), clamp(l.x / max(ex, 1.0) * 0.5 + 0.5, 0.0, 1.0));
+        vec4 col = upper ? mix(colSide, colUp, 0.5) : colSide;
+        float lw = 2.0 + uR.y * 0.06;
+        float lash = upper ? smoothstep(lw + 1.5, lw * 0.3, lid - l.y) * smoothstep(1.05, 0.8, e) * smoothstep(0.15, 0.5, uClose) : 0.0;
+        float crease = upper ? smoothstep(uR.y * 0.5, 0.0, lid - l.y) * 0.12 : 0.0;
+        col.rgb *= 1.0 - crease;
+        col.rgb = mix(col.rgb, vec3(0.17, 0.09, 0.05) * col.a, lash * 0.9);
+        float a = smoothstep(l.y > 0.0 ? 1.06 : 1.32, l.y > 0.0 ? 0.98 : 1.12, e) * (upper ? smoothstep(0.0, 1.2, lid - l.y) : smoothstep(0.0, 1.2, l.y - low));
+        gl_FragColor = col * a;
+      } else {
+        float t = (p.x - uL.x) / (uRt.x - uL.x);
+        if (t < 0.0 || t > 1.0) discard;
+        float yu = mix(uL.y, uRt.y, t) + uBend * 4.0 * t * (1.0 - t);
+        float h = uOpen * pow(sin(3.14159 * t), 0.8);
+        float yl = yu + h;
+        if (p.y < yu - 1.0 || p.y > yl + 1.5) discard;
+        float a = smoothstep(yu - 1.0, yu + 0.8, p.y) * smoothstep(yl + 1.5, yl - 0.5, p.y);
+        float v = clamp((p.y - yu) / max(h, 1.0), 0.0, 1.0);
+        vec3 col = mix(vec3(0.16, 0.03, 0.04), vec3(0.42, 0.1, 0.12), v);
+        vec2 tc = vec2((t - 0.56) / 0.26, (p.y - (yl - h * 0.25)) / max(h * 0.42, 1.0));
+        float tg = smoothstep(1.05, 0.9, length(tc));
+        col = mix(col, mix(vec3(0.93, 0.45, 0.5), vec3(0.78, 0.3, 0.36), clamp(tc.y * 0.5 + 0.5, 0.0, 1.0)), tg);
+        gl_FragColor = vec4(col * a, a);
+      }
+    }`;
+  const pBase = prog(VS, FS), pOver = prog(VS, FS2);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  if (source.data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, source.data);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+
+  const bPos = gl.createBuffer(), bUV = gl.createBuffer(), bIdx = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bUV); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+  const oPos = gl.createBuffer(), oUV = gl.createBuffer(), oIdx = gl.createBuffer();
+  const G = 8; // 重ねる部品の細かさ
+  const oi = []; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = j * (G + 1) + i; oi.push(a, a + G + 1, a + 1, a + 1, a + G + 1, a + G + 2); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, oIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(oi), gl.STATIC_DRAW);
+  const oP = new Float32Array((G + 1) * (G + 1) * 2), oU = new Float32Array((G + 1) * (G + 1) * 2);
+
+  const U = {}; for (const [p, names] of [[pBase, ['uView', 'uTex']], [pOver, ['uView', 'uTex', 'uSize', 'uKind', 'uC', 'uR', 'uA', 'uClose', 'uL', 'uRt', 'uBend', 'uOpen']]]) { U[p === pBase ? 'b' : 'o'] = Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])); }
+  const attr = (p, name, buf) => { const l = gl.getAttribLocation(p, name); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); return l; };
+
+  // 表示範囲（元の画像のピクセル）
+  let view = [0, 0, W, H];
+  function setView(r) { view = r; }
+
+  const cur = { ...P }, target = { ...P };
+  let nextBlink = 2, blinkT = -1, earTw = [0, 0], nextEar = 3;
+  function update(dt, o = {}) {
+    dt = Math.min(dt, 0.1); S.t += dt;
+    const kH = 1 - Math.exp(-dt * 10), kF = 1 - Math.exp(-dt * 18);
+    for (const k of ['yaw', 'pitch', 'roll']) cur[k] += (target[k] - cur[k]) * kH;
+    for (const k of ['blinkL', 'blinkR', 'jaw', 'smile', 'lookX', 'lookY', 'browUp']) cur[k] += (target[k] - cur[k]) * kF;
+    cur.wag += ((target.wag || 0) - cur.wag) * (1 - Math.exp(-dt * 4));   // added: excitement eases in and out
+    let auto = 0;
+    if (o.autoBlink) {
+      nextBlink -= dt;
+      if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 2 + Math.random() * 3.5; }
+      if (blinkT >= 0) { blinkT += dt; auto = Math.sin(Math.min(1, blinkT / 0.18) * Math.PI); if (blinkT > 0.18) blinkT = -1; }
+    }
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    Object.assign(P, {
+      yaw: cl(cur.yaw, -0.8, 0.8), pitch: cl(cur.pitch, -0.5, 0.5), roll: cl(cur.roll, -0.55, 0.55),
+      jaw: cl(cur.jaw), smile: cl(cur.smile), lookX: cl(cur.lookX, -1, 1), lookY: cl(cur.lookY, -1, 1), browUp: cl(cur.browUp), wag: cl(cur.wag),
+      blinkL: cl(Math.max(cur.blinkL, auto)), blinkR: cl(Math.max(cur.blinkR, auto))
+    });
+    // the tail speeds up with excitement; the phase is integrated so a change of speed doesn't jerk it
+    const wag = 2.6 + P.smile * 6 + P.jaw * 3 + P.wag * 10;
+    S.wagPh = (S.wagPh || 0) + dt * wag;
+    S.tailA = Math.sin(S.wagPh) * (0.045 + P.smile * 0.05 + P.wag * 0.06);
+    nextEar -= dt; if (nextEar <= 0) { earTw[Math.random() < 0.5 ? 0 : 1] = 1; nextEar = 3 + Math.random() * 5; }
+    earTw = earTw.map(v => Math.max(0, v - dt * 5));
+    S.earA = [-(P.browUp * 0.1 + earTw[0] * 0.07) + Math.sin(S.t * 1.3) * 0.01, (P.browUp * 0.1 + earTw[1] * 0.07) + Math.sin(S.t * 1.1 + 1) * 0.01];
+    S.breath = Math.sin(S.t * 2.1) * 0.004;
+  }
+
+  function drawOver(kind, rect, setU, defOpts) {
+    const [x0, y0, x1, y1] = rect;
+    for (let j = 0, k = 0; j <= G; j++) for (let i = 0; i <= G; i++, k++) {
+      const x = x0 + (x1 - x0) * i / G, y = y0 + (y1 - y0) * j / G;
+      const [dx, dy] = deform(x, y, weightsAt(x, y), defOpts);
+      oP[k * 2] = dx; oP[k * 2 + 1] = dy; oU[k * 2] = x / W; oU[k * 2 + 1] = y / H;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, oPos); gl.bufferData(gl.ARRAY_BUFFER, oP, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, oUV); gl.bufferData(gl.ARRAY_BUFFER, oU, gl.DYNAMIC_DRAW);
+    attr(pOver, 'aPos', oPos); attr(pOver, 'aUV', oUV);
+    gl.uniform1i(U.o.uKind, kind); setU();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, oIdx);
+    gl.drawElements(gl.TRIANGLES, G * G * 6, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function render(cw, ch) {
+    // メッシュを動かす
+    const w = { head: 0, face: 0, tail: 0, chin: 0, corn: 0, ears: rig.ears.map(() => 0), eyes: rig.eyes.map(() => 0), legs: legs.map(() => 0) };
+    for (let k = 0; k < N; k++) {
+      w.head = wHead[k]; w.face = wFace[k]; w.tail = wTail[k]; w.chin = wChin[k]; w.corn = wCorn[k];
+      for (let n = 0; n < wEar.length; n++) w.ears[n] = wEar[n][k];
+      for (let n = 0; n < wEye.length; n++) w.eyes[n] = wEye[n][k];
+      for (let n = 0; n < wLeg.length; n++) w.legs[n] = wLeg[n][k];
+      const [x, y] = deform(base[k * 2], base[k * 2 + 1], w);
+      pos[k * 2] = x; pos[k * 2 + 1] = y;
+    }
+    // 表示範囲をキャンバスに収める
+    const [vx, vy, vw, vh] = view;
+    const s = Math.min(cw / vw, ch / vh);
+    const sx = 2 * s / cw, sy = 2 * s / ch;
+    const ox = -1 + (cw - vw * s) / cw - vx * sx, oy = -1 + (ch - vh * s) / ch - vy * sy;
+    gl.viewport(0, 0, cw, ch);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+
+    gl.useProgram(pBase);
+    gl.uniform4f(U.b.uView, sx, sy, ox, oy); gl.uniform1i(U.b.uTex, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+    attr(pBase, 'aPos', bPos); attr(pBase, 'aUV', bUV);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+    gl.drawElements(gl.TRIANGLES, index.length, index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+
+    gl.useProgram(pOver);
+    gl.uniform4f(U.o.uView, sx, sy, ox, oy); gl.uniform1i(U.o.uTex, 0); gl.uniform2f(U.o.uSize, W, H);
+    // 口（開いている時だけ）
+    if (P.jaw > 0.03) {
+      drawOver(1, [M.L[0] - 4, Math.min(M.L[1], M.R[1]) - 6, M.R[0] + 4, Math.max(M.L[1], M.R[1]) + M.bend + M.open + 8], () => {
+        gl.uniform2f(U.o.uL, M.L[0], M.L[1]); gl.uniform2f(U.o.uRt, M.R[0], M.R[1]);
+        gl.uniform1f(U.o.uBend, M.bend); gl.uniform1f(U.o.uOpen, P.jaw * M.open);
+      }, { chin: false, gaze: false });
+    }
+    // まぶた：画面の左の目 = eyes[0]（あおちゃんの右目 = blinkR）
+    rig.eyes.forEach((e, n) => {
+      const c = Math.max(n === 0 ? P.blinkR : P.blinkL, P.smile * 0.22);
+      if (c < 0.02) return;
+      const m = 1.38;
+      drawOver(0, [e.c[0] - e.r[0] * m, e.c[1] - e.r[1] * m, e.c[0] + e.r[0] * m, e.c[1] + e.r[1] * m], () => {
+        gl.uniform2f(U.o.uC, e.c[0], e.c[1]); gl.uniform2f(U.o.uR, e.r[0], e.r[1]);
+        gl.uniform1f(U.o.uA, e.a); gl.uniform1f(U.o.uClose, c);
+      }, { chin: false, gaze: false });
+    });
+  }
+
+  return { pose: target, current: cur, setPose(p) { Object.assign(target, p); }, setLegs(a) { a.forEach((v, n) => { if (n < S.legA.length) S.legA[n] = v; }); }, update, render, setView, rig, uintExt };
+}
+
+</script>
+<script>
+{
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Math.round(n).toLocaleString('ja-JP');
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const COIN = Math.max(0, parseFloat(Q.get('coin') || '10')) || 10;
+const REMOTE = Q.get('remote') === '1';
+
+const STAGES = [
+  {at:0,    name:'子犬',       scale:0.72},
+  {at:100,  name:'やんちゃ',   scale:0.84},
+  {at:400,  name:'もふもふ',   scale:0.96},
+  {at:1200, name:'ヒーロー',   scale:1.08},
+  {at:3000, name:'ゴールデン', scale:1.2}
+];
+if (Q.get('thresholds')) Q.get('thresholds').split(',').map(Number).forEach((v,i)=>{ if (STAGES[i+1] && v > 0) STAGES[i+1].at = v; });
+// なつき度 and how あおちゃん talks to that viewer at each level
+const LEVELS = [
+  {at:0,    name:'はじめまして', talk:'ていねい'},
+  {at:10,   name:'しってる人',   talk:'ていねいで明るい'},
+  {at:50,   name:'なかよし',     talk:'タメ口'},
+  {at:200,  name:'だいすき',     talk:'甘えた口調'},
+  {at:600,  name:'しんゆう',     talk:'べったり'},
+  {at:1500, name:'かぞく',       talk:'家族みたいにべったり'}
+];
+const cfg = { name: Q.get('name') || 'あおちゃん' };
+const me = () => cfg.name.replace(/(ちゃん|くん|さん)$/, '') || cfg.name;
+
+// ---------- state ----------
+let taps = 0, coins = 0, streamLikes = 0, stage = 0;
+const viewers = new Map();
+const USER = String(Q.get('user') || '').replace(/^@/, '').trim().toLowerCase();
+const SRC = ['tikfinity', 'euler'].includes(Q.get('src')) ? Q.get('src') : '';
+// with a direct source, the record is kept by default (OBS keeps it), one per streamer
+const keep = Q.get('keep') === '1' || (!!SRC && Q.get('keep') !== '0');
+const STORE = 'aochan2d' + (/^[a-z0-9._]{2,24}$/.test(USER) ? ':' + USER : '');
+// owner: the viewer who has sent the most gift coins, once that is OWNER_COINS or more. Ties keep the current owner.
+const OWNER_COINS = Math.max(1, parseInt(Q.get('owner') || '5000', 10) || 5000);
+let ownerId = '';
+try { if (keep && Q.get('owner_reset') !== '1') ownerId = localStorage.getItem(STORE + '_owner') || ''; if (Q.get('owner_reset') === '1') localStorage.removeItem(STORE + '_owner'); } catch (e) {}
+const isOwner = v => !!v && !!ownerId && v.id === ownerId;
+try { if (keep){ const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s){ taps = s.taps|0; coins = s.coins|0; (s.viewers||[]).forEach(v=>{ v.here = false; viewers.set(v.id, v); }); } } } catch (e) {}
+const growth = () => Math.max(taps, streamLikes) + coins * COIN;
+const affection = v => v.taps + v.coins * COIN;
+const levelOf = p => { let l = 0; LEVELS.forEach((x,i)=>{ if (p >= x.at) l = i; }); return l; };
+const stageOf = n => { let s = 0; STAGES.forEach((x,i)=>{ if (n >= x.at) s = i; }); return s; };
+
+// ---------- display mode ----------
+const bgMode = Q.get('bg') || (Q.get('overlay') === '1' ? 'transparent' : 'normal');
+function applyBg(m){ document.body.classList.toggle('ov', m !== 'normal'); document.body.classList.toggle('green', m === 'green'); }
+applyBg(bgMode);
+if (Q.get('hud') === '0') document.body.classList.add('nohud');
+if (Q.get('board') === '0') document.body.classList.add('noboard');
+
+// ---------- the dog: the user's own picture (layers can replace it later) ----------
+const DOG_SRC = Q.get('img') && (/^[\w.\-\/]+\.(png|webp|gif)$/i.test(Q.get('img')) || /^https:\/\/[^\s"'<>()]+$/i.test(Q.get('img'))) ? Q.get('img') : 'aochan.webp';
+const OTHER_IMG = DOG_SRC !== 'aochan.webp';   // someone else's character: shown as is, without the bending and the video moves
+const DOG_RATIO = 658 / 720;
+const DOG_RIG = Object.assign({}, AOCHAN_RIG, {legs: [
+  {c:[318,1058], r:[74,138], soft:16, hip:[318,905]},
+  {c:[462,1048], r:[70,120], soft:16, hip:[462,915]},
+  {c:[757,1062], r:[112,150], soft:16, hip:[757,890]},
+  {c:[942,1050], r:[96,128], soft:16, hip:[942,900]}
+]});   // height / width of the picture
+const CROWN = '<svg viewBox="0 0 60 40"><path d="M4 36 L8 8 L20 22 L30 2 L40 22 L52 8 L56 36Z" fill="#ffc93c" stroke="#b88a10" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="22" r="4" fill="#e8344e"/></svg>';
+const dogEl = $('dog'), flipEl = $('flip');
+let customImg = null;
+function drawDog(){
+  flipEl.innerHTML = '<div id="pose"><div class="acc s3 crown">' + CROWN + '</div><div class="acc s2 spark"><i style="left:4%;top:20%">✦</i><i style="left:88%;top:8%;animation-delay:.5s">✦</i><i style="left:70%;top:70%;animation-delay:1s">✦</i></div></div>';
+  const im = new Image(); im.alt = ''; im.draggable = false; im.src = customImg || DOG_SRC;
+  avatar = null; dogEl.classList.add('flat');
+  im.onerror = () => { if (!customImg) $('micNote').textContent = 'あおちゃんの画像（aochan.webp）が読み込めませんでした。index.html と同じフォルダに置いてください。'; };
+  im.onload = () => {
+    // the user's own picture can bend (tail, head, blink, mouth) when it is the default one and WebGL works
+    if (customImg || OTHER_IMG || Q.get('flat') === '1') { $('pose').append(im); return; }
+    try {
+      const c = document.createElement('canvas');
+      glc = c.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:true});
+      if (!glc) throw new Error('no webgl');
+      avatar = createPhotoAvatar(glc, im, DOG_RIG, {step: 10});
+      $('pose').append(c); canvasEl = c; dogEl.classList.remove('flat');
+    } catch (e) { console.warn(e); avatar = null; $('pose').append(im); }
+  };
+}
+let avatar = null, glc = null, canvasEl = null, tiltT = 0, tiltA = 0, lookT = 0, lookX = 0, lookY = 0;
+function drawAvatar(dt, now){
+  if (!avatar || !canvasEl) return;
+  if (dogEl.classList.contains('clip') && clipT > 0.3) return;   // a video strip covers the photo: no need to draw it
+  const t = now / 1000, dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(canvasEl.clientWidth * dpr)), h = Math.max(1, Math.round(canvasEl.clientHeight * dpr));
+  if (canvasEl.width !== w || canvasEl.height !== h){ canvasEl.width = w; canvasEl.height = h; }
+  lookT -= dt; if (lookT <= 0){ lookT = 1.5 + Math.random() * 3; lookX = (Math.random() - 0.3) * 0.8; lookY = (Math.random() - 0.4) * 0.6; }
+  tiltT = Math.max(0, tiltT - dt);
+  const sleeping = mode === 'sleep', mouthMoving = dogEl.classList.contains('talk');
+  joyT = Math.max(0, joyT - dt); curiousT = Math.max(0, curiousT - dt); yawnT = Math.max(0, yawnT - dt);
+  const j = clamp(joyT / 1.2, 0, 1);                                    // 1 right after a gift or a level-up, then fades
+  const yawn = yawnT > 0 ? Math.sin(clamp(1 - yawnT / 1.6, 0, 1) * Math.PI) : 0;
+  const drowsy = !sleeping && performance.now() - lastEvent > 60000 ? clamp((performance.now() - lastEvent - 60000) / 25000, 0, 1) : 0;
+  const pant = !sleeping && !mouthMoving && !yawn && (energy > 0.55 || j > 0.3) && !MOVING.has(mode) ? 1 : 0;
+  avatar.setPose({
+    jaw: yawn ? 0.95 * yawn : (mode === 'run' || mode === 'back' || mode === 'fetch') && !mouthMoving ? 0.4 + Math.sin(t * 14) * 0.1 : mouthMoving ? Math.max(0, 0.25 + 0.55 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1)) : pant ? 0.26 + Math.sin(t * 15) * 0.1 : (dogEl.classList.contains('happy') ? 0.15 : 0),
+    smile: sleeping ? 0 : (talking || pant || j > 0.2 || dogEl.classList.contains('happy')) ? 0.9 : 0.35 - drowsy * 0.2,
+    roll: (tiltT > 0 ? tiltA : 0) + (curiousT > 0 ? tiltA * Math.sin(clamp(curiousT / 1.4, 0, 1) * Math.PI) * 1.9 : 0) + (mode === 'dance' ? Math.sin(t * 12) * 0.2 : MOVING.has(mode) ? Math.sin(t * 9) * 0.04 : Math.sin(t * 0.9) * 0.03),
+    pitch: yawn ? -0.3 * yawn : mode === 'sit' ? -0.18 : mode === 'down' ? 0.12 + drowsy * 0.08 : mode === 'sniff' ? 0.4 + Math.sin(t * 20) * 0.08 : mode === 'paw' ? -0.1 : j > 0.3 ? -0.08 : 0,
+    yaw: MOVING.has(mode) ? 0.15 : 0,
+    // happy eyes narrow a little; sleepy ones droop; a yawn shuts them
+    blinkL: sleeping ? 1 : Math.max(yawn * 0.85, j * 0.35, drowsy * 0.5), blinkR: sleeping ? 1 : Math.max(yawn * 0.85, j * 0.35, drowsy * 0.5),
+    wag: sleeping ? 0 : clamp(Math.max(j, energy * 0.6, mode === 'dance' || mode === 'bow' ? 0.8 : 0) - drowsy * 0.5, 0, 1),
+    lookX: sleeping ? 0 : ball.el && !ball.held ? ((ball.x - pos.x) * face > 0 ? 0.9 : -0.4) : MOVING.has(mode) ? 0.6 : lookX,
+    lookY: sleeping ? 0 : ball.el && !ball.held ? (ball.y < pos.y - size() * 0.7 ? 0.7 : -0.3) : mode === 'sniff' ? -0.6 : lookY,
+    browUp: sleeping ? 0 : Math.max(perkT, curiousT > 0 ? 0.8 : 0, mode === 'sniff' ? 0.3 : 0) * (1 - yawn)
+  });
+  avatar.update(dt, {autoBlink: !sleeping});
+  glc.clearColor(0, 0, 0, 0); glc.clear(glc.COLOR_BUFFER_BIT);
+  avatar.render(w, h);
+}
+drawDog();
+
+// ---------- UI helpers ----------
+const elToast = $('toast'), elFeed = $('feed');
+let toastT = 0;
+function toast(t){ elToast.textContent = t; elToast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>elToast.classList.remove('on'), 2400); }
+function feed(t){ const d = document.createElement('div'); d.textContent = t; elFeed.append(d); while (elFeed.children.length > 4) elFeed.firstChild.remove(); setTimeout(()=>d.remove(), 5200); }
+function hearts(n, gold){
+  for (let i=0;i<n;i++) setTimeout(()=>{
+    const h = document.createElement('div'); h.className = 'heart'; h.textContent = gold ? '★' : '♥';
+    h.style.color = gold ? '#ffc93c' : rnd(['#ff4d6d','#ff86a8','#ff6f91']);
+    h.style.left = (pos.x + (Math.random() - 0.5) * size() * 0.6) + 'px'; h.style.top = (pos.y - size() * 0.8) + 'px';
+    h.style.setProperty('--dx', ((Math.random() - 0.5) * 80) + 'px');
+    host.append(h); setTimeout(()=>h.remove(), 1700);
+  }, i * 90);
+}
+
+// ---------- movement and behaviour ----------
+const host = $('stage');
+const pos = {x: 200, y: 400}, target = {x: 200, y: 400};
+let face = 1, mode = 'idle', modeT = 2, spinT = 0, lastEvent = performance.now();
+let runPath = [], runSpeed = 1, runTol = 0.45, runEnd = 'down';
+const MOVING = new Set(['walk', 'goto', 'run', 'fetch', 'back', 'sniff']);
+const W = () => host.clientWidth, H = () => host.clientHeight;
+const floorTop = () => H() * (document.body.classList.contains('ov') ? 0.35 : 0.58), floorBot = () => H() * 0.93;
+const depth = () => 0.82 + 0.28 * clamp((pos.y - floorTop()) / Math.max(1, floorBot() - floorTop()), 0, 1);
+const DOGX = clamp(parseFloat(Q.get('dog') || '1') || 1, 0.5, 3);   // ?dog=1.6 makes あおちゃん bigger without scaling the rest
+const size = () => 230 * STAGES[stage].scale * depth() * clamp(Math.min(W(), H() * 1.4) / 700, 0.6, 1.5) * DOGX;
+function pickTarget(near){
+  const s = size();
+  if (near){ target.x = clamp(pos.x + (Math.random() - 0.5) * s * 1.6, s * 0.5, W() - s * 0.5); target.y = clamp(pos.y + (Math.random() - 0.5) * s * 0.4, floorTop(), floorBot()); return; }
+  target.x = s * 0.5 + Math.random() * Math.max(10, W() - s); target.y = floorTop() + Math.random() * (floorBot() - floorTop());
+}
+function setMode(m, t){
+  if (m === 'sleep' && mode !== 'sleep') yawnT = 1.6;
+  if ((mode === 'down' || mode === 'sleep' || mode === 'roll') && !['down','sleep','roll'].includes(m) && Math.random() < 0.6) shakeT = 1;
+  mode = m; modeT = t; dogEl.dataset.mode = m;
+  dogEl.classList.toggle('walk', m === 'walk' || m === 'goto' || m === 'sniff');
+  dogEl.classList.toggle('run', m === 'run' || m === 'fetch' || m === 'back');
+  dogEl.classList.toggle('sit', m === 'sit' || m === 'sleep');
+  dogEl.classList.toggle('sleeping', m === 'sleep');
+  setFace(m === 'sleep' ? 'sleep' : talking ? 'happy' : 'normal');
+}
+function setFace(f){ dogEl.dataset.face = f; }
+function wake(){ lastEvent = performance.now(); perkT = 1; if (mode === 'sleep' && modeT > 100) setMode('idle', 1.5); }
+function goTo(x, y){ target.x = clamp(x, size() * 0.5, W() - size() * 0.5); target.y = clamp(y, floorTop(), floorBot()); setMode('goto', 99); }
+function jump(n = 1){ if (clipOk.jump && !reduce) sprJumps = Math.min(3, sprJumps + n); else jumps = Math.min(3, jumps + n); wake(); }
+function spin(){ wiggleT = 1; jump(); }
+function tailChase(){
+  // runs round in a tight circle twice, like chasing its own tail
+  const r = size() * 0.45, cx = clamp(pos.x, r + size() * 0.5, W() - r - size() * 0.5), cy = clamp(pos.y, floorTop() + r * 0.3, floorBot() - r * 0.3);
+  runPath = []; for (let i = 1; i <= 16; i++){ const a = i / 8 * Math.PI * 2; runPath.push({x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.3}); }
+  runTol = 0.15; runEnd = 'idle'; Object.assign(target, runPath.shift()); setMode('run', 99); wake();
+}
+function zoomies(){
+  // run laps around the floor, with the speed going up and down
+  const cx = W() / 2, cy = (floorTop() + floorBot()) / 2, rx = Math.max(40, W() / 2 - size() * 0.6), ry = Math.max(10, (floorBot() - floorTop()) / 2 - 6);
+  const laps = 1 + Math.floor(Math.random() * 2), n = 10, a0 = Math.atan2(pos.y - cy, pos.x - cx), dir = Math.random() < 0.5 ? 1 : -1;
+  runPath = []; for (let i = 1; i <= laps * n; i++){ const a = a0 + dir * i / n * Math.PI * 2; runPath.push({x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry}); }
+  runTol = 0.45; runEnd = 'down'; Object.assign(target, runPath.shift()); setMode('run', 99); wake();
+}
+// ball: thrown by a command or a gift, あおちゃん runs to it and brings it back
+const ball = {el: null, x: 0, y: 0, vy: 0, floor: 0, held: false, t: 0};
+function throwBall(){
+  if (!ball.el){ ball.el = document.createElement('div'); ball.el.id = 'ball'; host.append(ball.el); }
+  const s = size(); ball.held = false; ball.t = 0; ball.el.style.opacity = 1;
+  ball.x = s * 0.4 + Math.random() * Math.max(10, W() - s * 0.8); ball.floor = floorTop() + Math.random() * (floorBot() - floorTop()); ball.y = Math.max(20, ball.floor - H() * 0.45); ball.vy = 0;
+  target.x = ball.x; target.y = ball.floor; setMode('fetch', 99); wake();
+}
+const mouth = () => ({x: pos.x + (face > 0 ? 0.33 : -0.33) * size(), y: pos.y - size() * DOG_RATIO * 0.5});
+function updateBall(dt){
+  if (!ball.el) return;
+  if (ball.held){ const m = mouth(); ball.x = m.x; ball.y = m.y; }
+  else if (ball.y < ball.floor || Math.abs(ball.vy) > 30){ ball.vy += 1800 * dt; ball.y += ball.vy * dt; if (ball.y >= ball.floor){ ball.y = ball.floor; ball.vy = -ball.vy * 0.45; } }
+  if (!ball.held && mode !== 'fetch'){ ball.t += dt; if (ball.t > 3) ball.el.style.opacity = Math.max(0, 1 - (ball.t - 3)); if (ball.t > 4.2){ ball.el.remove(); ball.el = null; return; } }
+  const r = Math.max(12, size() * 0.09);
+  ball.el.style.width = ball.el.style.height = (r * 2) + 'px';
+  ball.el.style.transform = `translate(${ball.x - r}px, ${ball.y - (ball.held ? r : r * 2)}px) rotate(${(ball.x * 2) % 360}deg)`;
+  ball.el.style.zIndex = ball.held ? 7 : 5;
+}
+function arrived(){
+  if (mode === 'run'){ if (runPath.length){ Object.assign(target, runPath.shift()); return; } setMode(runEnd, runEnd === 'down' ? 3 : 1.5); return; }
+  if (mode === 'fetch'){ ball.held = true; pickTarget(); setMode('back', 99); return; }
+  if (mode === 'back'){ ball.held = false; ball.t = 0; ball.y = ball.floor = pos.y; ball.vy = -260; setMode('sit', 3); hearts(3); return; }
+  if (mode === 'sniff'){ pickTarget(true); return; }
+  setMode(Math.random() < 0.3 ? 'sit' : 'idle', 2 + Math.random() * 3);
+}
+// energy goes up with taps, comments and gifts in the chat, and slowly back down
+let energy = 0.4, joyT = 0, yawnT = 0, curiousT = 0;
+const joy = n => { joyT = Math.max(joyT, n); };
+const pep = n => { energy = clamp(energy + n, 0, 1); };
+function autonomous(){
+  // what あおちゃん does on its own, weighted by how lively the chat is, the time of night, and how close the viewers here are
+  const h = new Date().getHours(), night = h >= 23 || h < 5, e = energy;
+  const fav = hereList().reduce((m, v)=>Math.max(m, levelOf(affection(v))), 0) / 5;
+  const R = Math.random;
+  const opts = [
+    [30, ()=>{ pickTarget(); setMode('walk', 99); }],
+    [12 + (1 - e) * 10, ()=>setMode('sit', 3 + R() * 3)],
+    [12, ()=>{ pickTarget(true); setMode('sniff', 3 + R() * 3); }],
+    [8 + (1 - e) * 12 + (night ? 10 : 0), ()=>setMode('down', 4 + R() * 4)],
+    [3 + fav * 6, ()=>setMode('roll', 2.5)],
+    [2 + e * 16, ()=>zoomies()],
+    [fav * 8 + e * 5, ()=>setMode('dance', 2.5 + R() * 2)],
+    [e * 6, ()=>{ setMode('idle', 1.5); jump(); }],
+    [performance.now() - lastEvent > 30000 ? (1 - e) * 5 + (night ? 12 : 0) : 0, ()=>setMode('sleep', 8 + R() * 8)],
+    [3 + e * 8, ()=>{ setMode('bow', 1.2); setTimeout(()=>{ if (mode === 'bow' && R() < 0.6) zoomies(); }, 1100); }],
+    [clipOk.turn ? 6 : 0, ()=>setMode('look', clipLen('turn'))],
+    [10, ()=>setMode('idle', 2 + R() * 3)]
+  ];
+  let r = R() * opts.reduce((a, o)=>a + o[0], 0);
+  for (const [w, f] of opts){ r -= w; if (r <= 0){ f(); return; } }
+}
+host.addEventListener('pointerdown', e=>{
+  if (e.target.closest('#dog')){ const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:1}); return; }
+  const r = host.getBoundingClientRect(); wake(); goTo(e.clientX - r.left, e.clientY - r.top);
+});
+let last = performance.now(), runFrame = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- body motion: every pose change eases with springs instead of snapping ----
+const body = {rot:0, sx:1, sy:1, ty:0, ox:.5, oy:1}, bodyV = {rot:0, sx:0, sy:0, ty:0, ox:0, oy:0};
+const vel = {x:0, y:0};
+const legNow = [0, 0, 0, 0];
+let gait = 0, faceVis = 1, shakeT = 0, wiggleT = 0, perkT = 0, jumps = 0, jumpClock = -1, jumpY = 0;
+function springTo(tg, dt, k){
+  const c = 2 * Math.sqrt(k);
+  for (const key in tg){ bodyV[key] += (k * (tg[key] - body[key]) - c * bodyV[key]) * dt; body[key] += bodyV[key] * dt; }
+}
+function poseTarget(t){
+  // the resting shape of each action (degrees, scale, lift as a share of height, pivot point)
+  switch (mode){
+    case 'sit':   return {rot:-7, sx:1, sy:.9, ty:0, ox:.28, oy:1};
+    case 'down':  return {rot:0, sx:1.1, sy:.72 + Math.sin(t * 2.2) * .008, ty:0, ox:.5, oy:1};
+    case 'sleep': return {rot:-2, sx:1.06, sy:.84 + Math.sin(t * 1.8) * .014, ty:0, ox:.5, oy:1};
+    case 'paw':   return {rot:-7 + Math.sin(t * 7) * 4, sx:1, sy:.92, ty:0, ox:.22, oy:1};
+    case 'bow':   return {rot:9, sx:1.05, sy:.9, ty:0, ox:.2, oy:1};
+    case 'dance': return {rot:Math.sin(t * 11) * 7, sx:1, sy:1 - Math.abs(Math.sin(t * 11)) * .04, ty:-Math.abs(Math.sin(t * 11)) * .06, ox:.5, oy:1};
+    case 'sniff': return {rot:2.5 + Math.sin(t * 16) * .8, sx:1.01, sy:.97, ty:0, ox:.5, oy:1};
+    default:      return {rot:0, sx:1, sy:1 + Math.sin(t * 2.4) * .008, ty:0, ox:.5, oy:1};
+  }
+}
+function jumpOffset(dt, s){
+  // crouch → leap (arc) → land, then the next one if several were asked for
+  if (jumpClock < 0){ if (jumps > 0){ jumps--; jumpClock = 0; } else return {y:0, sx:1, sy:1}; }
+  jumpClock += dt;
+  const c = jumpClock, crouch = .11, air = .42, land = .14;
+  if (c < crouch){ const k = Math.sin(c / crouch * Math.PI / 2); return {y:0, sx:1 + .06 * k, sy:1 - .12 * k}; }
+  if (c < crouch + air){ const p = (c - crouch) / air; return {y:4 * p * (1 - p) * s * .38, sx:.96, sy:1.07 - .1 * p}; }
+  if (c < crouch + air + land){ const k = Math.sin((c - crouch - air) / land * Math.PI); return {y:0, sx:1 + .07 * k, sy:1 - .13 * k}; }
+  jumpClock = -1; return {y:0, sx:1, sy:1};
+}
+function tick(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  if (mode !== 'sleep' && !talking && now - lastEvent > 90000) setMode('sleep', 999);
+  modeT -= dt; energy *= Math.exp(-dt / 90);
+  if (!talking && yawnT <= 0 && ['idle', 'sit', 'down'].includes(mode) && energy < 0.35 && Math.random() < dt / 30) yawnT = 1.6;
+  if (talking && mode === 'walk') setMode('idle', 1);
+  const s = size(), base = 120 * STAGES[stage].scale;
+  // steering: speed up and slow down smoothly, curve toward the target, ease in when arriving
+  let want = 0, dir = {x:0, y:0};
+  if (MOVING.has(mode)){
+    const dx = target.x - pos.x, dy = target.y - pos.y, d = Math.hypot(dx, dy);
+    if (mode === 'run') runSpeed += ((2.4 + Math.sin(now / 700) * 0.9) - runSpeed) * Math.min(1, dt * 3);
+    const k = {walk: 1, goto: 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: 0.3}[mode];
+    want = base * k;
+    const slowR = mode === 'run' ? 0 : s * 0.7;
+    if (slowR && d < slowR) want *= Math.max(0.2, d / slowR);
+    if (d > 0.01) dir = {x: dx / d, y: dy / d};
+    if (d < (mode === 'run' ? s * runTol : Math.max(5, Math.hypot(vel.x, vel.y) * dt * 2))) arrived();
+    if (mode === 'sniff' && modeT <= 0) setMode('idle', 1.5);
+  } else if (modeT <= 0 && !talking){
+    autonomous();
+  }
+  const acc = mode === 'run' || mode === 'fetch' ? 4.5 : 3.2;
+  if (want > 0){ vel.x += (dir.x * want - vel.x) * Math.min(1, acc * dt); vel.y += (dir.y * want - vel.y) * Math.min(1, acc * dt); }
+  else { const f = Math.exp(-dt * 7); vel.x *= f; vel.y *= f; }
+  pos.x += vel.x * dt; pos.y += vel.y * dt;
+  const sp = Math.hypot(vel.x, vel.y);
+  if (Math.abs(vel.x) > 14) face = vel.x > 0 ? 1 : -1;
+  faceVis += (face - faceVis) * Math.min(1, dt * 20);
+  // gait: the bounce follows the distance walked, so feet and speed match
+  const ratio = sp / base, runness = clamp((ratio - 1.3) / 0.9, 0, 1), walkness = clamp(ratio * 1.4, 0, 1);
+  gait += sp * dt / Math.max(20, s * (0.42 + runness * 0.3)) * Math.PI;
+  const tg = poseTarget(t);
+  if (walkness > 0.02){
+    const b = Math.abs(Math.sin(gait));
+    tg.ty -= walkness * (b * (0.022 + runness * 0.075));
+    tg.rot += walkness * (Math.sin(gait * 2) * (1.2 - runness * 0.4) + runness * (2 - Math.cos(gait * 2) * 3.5));
+    tg.sx *= 1 + runness * Math.cos(gait * 2) * 0.06; tg.sy *= 1 - runness * Math.cos(gait * 2) * 0.06;
+  }
+  if (shakeT > 0){ shakeT = Math.max(0, shakeT - dt * 1.4); tg.rot += Math.sin(t * 46) * 5 * shakeT; tg.sx *= 1 + Math.sin(t * 46) * .02 * shakeT; }
+  if (wiggleT > 0){ wiggleT = Math.max(0, wiggleT - dt * 1.5); tg.rot += Math.sin(t * 19) * 4 * wiggleT; }
+  if (mode === 'roll'){
+    const tgR = {rot: Math.sin(t * 5) * 6, sx: 1.08, sy: .74 + Math.sin(t * 10) * .02, ty: 0, ox: .5, oy: 1};
+    for (let i = 0; i < 2; i++) springTo(tgR, dt / 2, 120);
+  } else {
+    if (body.rot > 180) body.rot -= 360;
+    for (let i = 0; i < 2; i++) springTo(tg, dt / 2, runness > 0.3 ? 220 : 120);
+  }
+  const jo = reduce ? {y:0, sx:1, sy:1} : jumpOffset(dt, s); jumpY = jo.y;
+  clipTick(dt, sp, base);
+  pos.x = clamp(pos.x, s * 0.5, Math.max(s * 0.5, W() - s * 0.5)); pos.y = clamp(pos.y, floorTop(), floorBot());
+  dogEl.style.width = s + 'px'; dogEl.style.height = (s * DOG_RATIO) + 'px';
+  dogEl.style.transform = `translate(${pos.x - s / 2}px, ${pos.y - s * DOG_RATIO - jumpY}px)`;
+  const turn = spinT > 0 ? Math.cos(spinT * Math.PI * 4) : 1; spinT = Math.max(0, spinT - dt * 1.3);
+  let fx = faceVis * turn; if (Math.abs(fx) < 0.06) fx = fx < 0 ? -0.06 : 0.06;
+  flipEl.style.transform = `scaleX(${fx.toFixed(3)})`;
+  const poseEl = $('pose');
+  if (poseEl){
+    const posed = dogEl.classList.contains('posed');
+    if (dogEl.classList.contains('clip')){ poseEl.style.transform = 'none'; } else {
+    poseEl.style.transformOrigin = `${(body.ox * 100).toFixed(1)}% ${(body.oy * 100).toFixed(1)}%`;
+    poseEl.style.transform = posed ? `translateY(${(body.ty * 100).toFixed(2)}%) scale(${jo.sx.toFixed(3)},${jo.sy.toFixed(3)})`
+      : `translateY(${(body.ty * 100).toFixed(2)}%) rotate(${body.rot.toFixed(2)}deg) scale(${(body.sx * jo.sx).toFixed(3)},${(body.sy * jo.sy).toFixed(3)})`;
+    }
+  }
+  if (avatar && avatar.setLegs){
+    // trot: diagonal pairs swing together; gallop: back pair then front pair. negative = paw forward
+    const g = gait, wa = walkness * (1 - runness) * 0.3, ra = walkness * runness * 0.55;
+    const L = [0, 0, 0, 0];
+    if (wa + ra > 0.005){
+      L[0] = wa * Math.sin(g) + ra * Math.sin(g);           L[3] = wa * Math.sin(g) + ra * Math.sin(g + 2.4);
+      L[1] = wa * Math.sin(g + Math.PI) + ra * Math.sin(g + 0.4); L[2] = wa * Math.sin(g + Math.PI) + ra * Math.sin(g + 2.8);
+    }
+    if (mode === 'paw'){ L[2] = -0.75 + Math.sin(t * 7) * 0.15; }
+    if (mode === 'down'){ L[2] += -0.55; L[3] += -0.45; L[0] += 0.5; L[1] += 0.4; }
+    if (mode === 'roll'){ const k = Math.sin(t * 13); L[0] += 0.35 * k; L[1] -= 0.35 * k; L[2] -= 0.3 * k - 0.3; L[3] += 0.3 * k - 0.3; }
+    if (mode === 'dance'){ L[2] = -0.35 * Math.max(0, Math.sin(t * 11)); L[3] = -0.35 * Math.max(0, -Math.sin(t * 11)); }
+    if (mode === 'sniff'){ L[2] -= 0.1; L[3] -= 0.08; }
+    if (jumpY > 2){ L[0] += 0.35; L[1] += 0.3; L[2] -= 0.35; L[3] -= 0.3; }
+    for (let i = 0; i < 4; i++) legNow[i] += (L[i] - legNow[i]) * Math.min(1, dt * 14);
+    avatar.setLegs(legNow);
+  }
+  const sh = dogEl.querySelector('.shadow'); if (sh){ const k = clamp(1 - jumpY / (s * .5), .5, 1); sh.style.transform = `scale(${k.toFixed(2)})`; sh.style.opacity = k.toFixed(2); }
+  perkT = Math.max(0, perkT - dt);
+  runFrame += dt;
+  showPoseImage();
+  placeBubble(s, jumpY);
+  updateBall(dt);
+  drawAvatar(dt, now);
+  requestAnimationFrame(tick);
+}
+// per-action pictures: when one is set for the current action, it replaces the bent photo
+const POSE_KEYS = [['sit','おすわり'],['down','ふせ'],['run1','走る1'],['run2','走る2'],['sleep','ねんね'],['paw','おて'],['roll','ごろん']];
+const poseImgs = {};
+POSE_KEYS.forEach(([k])=>{ const f = Q.get('img_' + k); if (f && /^[\w.\-]+\.(png|webp|gif)$/i.test(f)) poseImgs[k] = f; });
+let poseShown = '';
+// pictures named like sit.png / run_1.png placed next to index.html are picked up by themselves
+const POSE_FILES = {sit:'sit', down:'down', run1:'run_1', run2:'run_2', sleep:'sleep', paw:'paw', roll:'roll'};
+if (location.protocol !== 'https:' || Q.get('poses') === '1') Object.entries(POSE_FILES).forEach(([k, f])=>{
+  if (poseImgs[k]) return;
+  const tryExt = exts => { if (!exts.length) return; const im = new Image(); im.onload = () => { poseImgs[k] = im.src; poseShown = '-'; }; im.onerror = () => tryExt(exts.slice(1)); im.src = f + '.' + exts[0]; };
+  tryExt(['png', 'webp']);
+});
+function slotFromName(name){
+  const n = String(name).toLowerCase().replace(/\.(png|webp|gif)$/, '').replace(/[-\s]/g, '_');
+  const alias = {sit:'sit', osuwari:'sit', おすわり:'sit', down:'down', fuse:'down', ふせ:'down', run_1:'run1', run1:'run1', run:'run1', 走る1:'run1', 走る:'run1', run_2:'run2', run2:'run2', 走る2:'run2', sleep:'sleep', nenne:'sleep', ねんね:'sleep', paw:'paw', ote:'paw', おて:'paw', roll:'roll', goron:'roll', ごろん:'roll'};
+  return alias[n] || null;
+}
+function poseKey(){
+  if (mode === 'run' || mode === 'fetch' || mode === 'back' || mode === 'goto'){
+    if (!poseImgs.run1) return '';
+    return poseImgs.run2 && Math.floor(runFrame / 0.13) % 2 ? 'run2' : 'run1';
+  }
+  return poseImgs[mode] ? mode : '';
+}
+function showPoseImage(){
+  const k = poseKey(); if (k === poseShown && $('poseImg')) return; poseShown = k;
+  let im = $('poseImg');
+  if (!im){ im = new Image(); im.id = 'poseImg'; im.alt = ''; im.draggable = false; $('pose').append(im); }
+  if (k){ im.src = poseImgs[k]; im.hidden = false; dogEl.classList.add('posed'); }
+  else { im.hidden = true; if (!dogEl.classList.contains('clip')) dogEl.classList.remove('posed'); }
+}
+// ---------- moves from the reference video ----------
+// frame strips cut out of the video; each plays for the action it shows. Actions the video doesn't show keep the bent photo.
+const CLIPS = {"run": {"src": "clip_run.webp", "n": 11, "cols": 8, "cw": 244, "ch": 241, "fps": 24, "loop": "loop", "facing": -1, "gx": 0.5, "gy": 0.9917}, "sit": {"src": "clip_sit.webp", "n": 23, "cols": 8, "cw": 251, "ch": 267, "fps": 12, "loop": "pingpong", "facing": 1, "gx": 0.5579, "gy": 1.0}, "paw": {"src": "clip_paw.webp", "n": 24, "cols": 8, "cw": 254, "ch": 275, "fps": 12, "loop": "once", "facing": 1, "gx": 0.4922, "gy": 1.0}, "down": {"src": "clip_down.webp", "n": 21, "cols": 8, "cw": 293, "ch": 271, "fps": 12, "loop": "once", "facing": 1, "gx": 0.5248, "gy": 0.9829}, "roll": {"src": "clip_roll.webp", "n": 22, "cols": 8, "cw": 377, "ch": 197, "fps": 12, "loop": "once", "facing": 1, "gx": 0.4439, "gy": 1.0}, "jump": {"src": "clip_jump.webp", "n": 17, "cols": 8, "cw": 262, "ch": 371, "fps": 12, "loop": "once", "facing": 1, "gx": 0.4545, "gy": 0.9644}, "turn": {"src": "clip_turn.webp", "n": 44, "cols": 8, "cw": 328, "ch": 276, "fps": 12, "loop": "once", "facing": 1, "gx": 0.504, "gy": 0.9904}};
+const CLIP_STAND = 230, DOG_H = 643 / 658, DOG_GROUND = 652 / 658;   // standing height in the strips; the photo's dog height and feet line
+const CLIP_FOR = {sit:'sit', paw:'paw', down:'down', roll:'roll', look:'turn'};
+const clipOk = {};
+let clipKey = '', clipT = 0, runClipT = 0, sprJumps = 0, sprJumpT = -1, clipRun = false;
+const clipLen = k => CLIPS[k] ? CLIPS[k].n / CLIPS[k].fps : 1.5;
+if (Q.get('clips') !== '0' && !OTHER_IMG) Object.entries(CLIPS).forEach(([k, c])=>{ const im = new Image(); im.onload = () => { clipOk[k] = true; clipNote(); }; im.src = c.src; });
+function clipNote(){ const el = $('clipNote'); if (el) el.textContent = '動画の動き: ' + (Object.keys(clipOk).map(k=>({run:'走る',sit:'おすわり',paw:'おて',down:'ふせ',roll:'ごろん',jump:'ジャンプ',turn:'ふりむき'})[k]).join('・') || 'なし'); }
+function clipWanted(sp, base){
+  if (customImg || OTHER_IMG) return '';
+  if (sprJumpT >= 0) return 'jump';
+  if (MOVING.has(mode) && mode !== 'sniff' && clipOk.run){
+    // hysteresis so it doesn't flicker between the strip and the photo when starting or stopping
+    clipRun = sp > base * (clipRun ? 0.18 : 0.3); if (clipRun) return 'run';
+  } else clipRun = false;
+  const k = CLIP_FOR[mode]; return k && clipOk[k] ? k : '';
+}
+function clipTick(dt, sp, base){
+  if (sprJumpT < 0 && sprJumps > 0){ sprJumps--; sprJumpT = 0; }
+  if (sprJumpT >= 0){ sprJumpT += dt; if (sprJumpT >= clipLen('jump')) sprJumpT = -1; }
+  const k = poseKey() ? '' : clipWanted(sp, base);
+  if (k !== clipKey){ clipKey = k; clipT = 0; }
+  clipT += dt; runClipT += dt * clamp(sp / (base * 2.2), 0.45, 1.4);
+  let el = $('spr');
+  if (!el){ el = document.createElement('div'); el.id = 'spr'; el.innerHTML = '<i class="a"></i><i class="b"></i>'; $('pose').append(el); }
+  if (!k){ if (el.classList.contains('on')){ el.classList.remove('on'); dogEl.classList.remove('clip'); if (!poseKey()) dogEl.classList.remove('posed'); } return; }
+  const c = CLIPS[k], rows = Math.ceil(c.n / c.cols);
+  // a fractional frame, so the next frame can be blended in: 12 pictures a second look smoother this way
+  const n = c.n, pp = i => { i = ((i % (2 * n - 2)) + 2 * n - 2) % (2 * n - 2); return i < n ? i : 2 * n - 2 - i; };
+  let fp, f, f2;
+  if (k === 'run' || (k !== 'jump' && c.loop === 'loop')){ fp = ((k === 'run' ? runClipT : clipT) * c.fps) % n; f = Math.floor(fp); f2 = (f + 1) % n; }
+  else if (k === 'jump'){ fp = Math.min(n - 1, sprJumpT * c.fps); f = Math.floor(fp); f2 = Math.min(n - 1, f + 1); }
+  else if (c.loop === 'pingpong'){ fp = clipT * c.fps; f = pp(Math.floor(fp)); f2 = pp(Math.floor(fp) + 1); }
+  else { fp = Math.min(n - 1, clipT * c.fps); f = Math.floor(fp); f2 = Math.min(n - 1, f + 1); }
+  const mix = reduce ? 0 : fp - Math.floor(fp);
+  if (el.dataset.k !== k){
+    // size the strip so the video dog stands as tall as the photo dog, feet on the same line
+    const hPct = c.ch / CLIP_STAND * DOG_H * 100, wPct = c.cw / CLIP_STAND * DOG_H * DOG_RATIO * 100;
+    Object.assign(el.style, {width: wPct + '%', height: hPct + '%', left: (50 - c.gx * wPct) + '%', top: (DOG_GROUND * 100 - c.gy * hPct) + '%',
+      transformOrigin: (c.gx * 100) + '% ' + (c.gy * 100) + '%', transform: c.facing < 0 ? 'scaleX(-1)' : 'none'});
+    for (const i of el.children) Object.assign(i.style, {backgroundImage: 'url(' + c.src + ')', backgroundSize: (c.cols * 100) + '% ' + (rows * 100) + '%'});
+    el.dataset.k = k;
+  }
+  const at = g => (c.cols > 1 ? (g % c.cols) / (c.cols - 1) * 100 : 0) + '% ' + (rows > 1 ? Math.floor(g / c.cols) / (rows - 1) * 100 : 0) + '%';
+  el.children[0].style.backgroundPosition = at(f);
+  el.children[1].style.backgroundPosition = at(f2);
+  el.children[1].style.opacity = f2 === f ? 0 : mix.toFixed(3);
+  el.dataset.f = f;
+  el.classList.add('on');
+  dogEl.classList.add('posed', 'clip');
+}
+
+// ---------- speech bubble + voice ----------
+const bubble = $('bubble'), bText = $('bText'), bTo = $('bTo');
+let talking = false, ttsOn = Q.get('tts') === '1';
+function placeBubble(s, jy){
+  if (!bubble.classList.contains('on')) return;
+  const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+  const x = clamp(pos.x - bw / 2, 8, Math.max(8, W() - bw - 8)), y = Math.max(8, pos.y - s * DOG_RATIO - jy - bh - 6);
+  bubble.style.transform = `translate(${x}px, ${y}px)`;
+  bubble.style.setProperty('--tail', clamp(pos.x - x, 18, bw - 18) + 'px');
+}
+function speakAloud(text){
+  if (!ttsOn || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.pitch = 1.6; u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+function logLine(text, to){
+  const d = document.createElement('div'); const t = document.createElement('small');
+  t.textContent = new Date().toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'}) + (to ? ' → ' + to : '') + ' ';
+  d.append(t, document.createTextNode(text)); const L = $('log'); L.prepend(d); while (L.children.length > 30) L.lastChild.remove();
+}
+let endShow = null, showingKind = '';
+function show(text, v, quick){
+  // shows one line in the bubble; resolves when it has been on screen long enough
+  return new Promise(res=>{
+    talking = true; wiggleT = 0.6; tiltT = 1.6; tiltA = rnd([0.16, -0.12]); dogEl.classList.add('talk', 'happy'); setFace('happy'); if (mode === 'walk') setMode('idle', 1);
+    bTo.hidden = !v; bTo.textContent = '';
+    if (v){
+      if (v.avatar){ const im = new Image(); im.src = v.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); bTo.append(im); }
+      bTo.append(document.createTextNode('→ ' + v.name + 'さん '));
+      const b = document.createElement('b'); b.textContent = 'Lv' + (levelOf(affection(v)) + 1); bTo.append(b);
+    }
+    bText.textContent = ''; bubble.classList.add('on');
+    let i = 0; const chars = [...text];
+    const typer = setInterval(()=>{ bText.textContent = chars.slice(0, ++i).join(''); if (i >= chars.length){ clearInterval(typer); dogEl.classList.remove('talk'); } }, 45);
+    speakAloud(text); logLine(text, v && v.name); sendWs({type:'said', text});
+    let done = false; const finish = () => { if (done) return; done = true; endShow = null; clearInterval(typer); bubble.classList.remove('on'); dogEl.classList.remove('talk', 'happy'); talking = false; setFace('normal'); res(); };
+    endShow = finish; setTimeout(finish, quick ? 900 + chars.length * 70 : 1800 + chars.length * 110);
+  });
+}
+
+// ---------- replies: wording per なつき度 level ----------
+const callName = (v, l) => isOwner(v) ? v.name + 'さま' : l <= 1 ? v.name + 'さん' : l <= 3 ? v.name + 'ちゃん' : v.name;
+const T = {
+  join: [
+    ['{n}、はじめまして！{me}です。ゆっくりしていってください', '{n}、いらっしゃいませ！来てくれてうれしいです'],
+    ['{n}、また来てくれたんですね！うれしいです', '{n}、こんばんは！待ってました'],
+    ['{n}、いらっしゃい！待ってたよ', '{n}だ！やっほー'],
+    ['{n}だ！わーい、会いたかったわん', '{n}来てくれた！しっぽ止まらないわん'],
+    ['{n}〜！来てくれた！ぎゅーってしたいわん', '{n}、きょうも来てくれてありがとわん！'],
+    ['{n}おかえり！ずっと待ってたんだよ〜', '{n}だ〜！やっぱり{n}がいないとさみしいわん']
+  ],
+  gift: [
+    ['{n}、ギフトありがとうございます！', '{n}、すてきなギフトをありがとうございます！'],
+    ['{n}、ありがとうございます！元気が出ます', '{n}、いつもありがとうございます！'],
+    ['{n}、ありがと！めっちゃうれしい！', '{n}、ギフトありがと〜！'],
+    ['{n}、ありがとわん！だいすき！', 'わーい、{n}からだ！ありがとわん'],
+    ['{n}、ありがとう！{n}のこと、いちばんすきわん', '{n}〜！うれしくてくるくるしちゃうわん'],
+    ['{n}、ほんとにありがとう…{me}、しあわせわん', '{n}のギフト、宝物にするわん！']
+  ],
+  comment: [
+    ['{n}、コメントありがとうございます！', '{n}、読んでます！うれしいです'],
+    ['{n}、コメントうれしいです！', '{n}、ありがとうございます！'],
+    ['{n}、それいいね！', '{n}、コメントありがと！'],
+    ['{n}、うんうん、わかるわん！', '{n}のコメント待ってたわん'],
+    ['{n}の話、もっと聞きたいわん！', '{n}〜！そうなの？すごいわん'],
+    ['{n}、それ{me}もそう思ってたわん！', '{n}、ずーっとお話ししてたいわん']
+  ],
+  greet: [['{n}、{hi}！よろしくお願いします'],['{n}、{hi}！'],['{n}、やっほー！'],['{n}、やっほーわん！'],['{n}〜！やっほーわん！'],['{n}、おかえりわん！']],
+  cute: [['えへへ、ありがとうございます…照れます'],['{n}、ありがとうございます！照れちゃいます'],['えへへ、{n}ありがと！'],['えへへ、{n}に言われるとうれしいわん'],['{n}もかわいいわん！'],['{n}にほめられるのがいちばんうれしいわん']],
+  bye: [['{n}、おやすみなさい！また来てください'],['{n}、おやすみなさい！'],['{n}、おやすみ〜！'],['{n}、おやすみわん、また来てね'],['{n}、もう寝ちゃうの？おやすみわん'],['{n}、おやすみ…ゆめで会おうわん']],
+  food: [['ごはんの話ですか？{me}もおなかすきました'],['ごはん！{me}も食べたいです'],['ごはん！？{me}も！'],['ごはん！？{me}もおなかすいたわん'],['{n}といっしょに食べたいわん'],['{n}のごはん、ひとくちちょうだいわん']],
+  ask: [['{n}、うーん、むずかしい質問です…考えてみます'],['{n}、いい質問ですね！うーん'],['{n}、うーん、どうだろう？'],['{n}、むずかしいわん…ご主人に聞いてみるわん'],['{n}にはないしょで教えちゃおうかな〜'],['{n}が知りたいなら、なんでも答えたいわん']],
+  levelup: [['{n}となかよくなれました'],['{n}と{lv}になれました！'],['{n}と{lv}になったよ！'],['{n}と{lv}！うれしいわん'],['{n}と{lv}だわん！ずっといっしょわん'],['{n}は{me}の{lv}だわん！']],
+  tap: [['タップありがとうございます！'],['{n}、タップありがとうございます！'],['{n}、タップありがと！'],['{n}のタップ、くすぐったいわん'],['{n}、もっとなでてわん！'],['{n}のなでなで、だいすきわん']]
+};
+const lvOf = v => v ? (isOwner(v) ? LEVELS.length - 1 : levelOf(affection(v))) : 0;
+// what あおちゃん says to its owner: the closest words, and it does whatever it is told
+const T_OWNER = {
+  join: ['{n}！おかえりなさいませ、ご主人さま！', '{n}が来てくれた！{me}、ずっと待ってたわん！'],
+  gift: ['{n}、ありがとうございますわん！{me}は一生{n}についていくわん', '{n}からのギフト…{me}、しあわせすぎてしっぽがちぎれそうわん'],
+  giftBig: ['{n}、こんなにたくさん…！{me}はぜったい{n}のものわん！', '{n}、ありがとうございますわん！なんでも言うこと聞くわん！'],
+  comment: ['はい、{n}！{me}はなんでもよろこんでするわん', '{n}の言うことはぜったいわん！', '{n}、だいすきわん！そばにいさせてわん'],
+  tap: ['{n}のなでなで、いちばんしあわせわん', '{n}、もっとなでてくださいわん'],
+  levelup: ['{n}は{me}のご主人さまわん！'],
+  cmd: ['かしこまりましたわん、{n}！', '{n}の言うとおりにするわん！', 'はい、{n}！すぐやるわん！']
+};
+const T_BIG = ['{n}、こんなにたくさんありがとう！{me}、うれしくて走り回っちゃうわん！', 'すごいわん！{n}、ほんとにありがとうわん！'];
+function fill(tpl, v){
+  const l = lvOf(v);
+  return tpl.replace(/\{n\}/g, v ? callName(v, l) : '').replace(/\{me\}/g, me()).replace(/\{lv\}/g, LEVELS[l].name);
+}
+function mockLine(kind, v, text, big){
+  const l = lvOf(v);
+  if (isOwner(v)){ const o = T_OWNER[kind === 'gift' && big ? 'giftBig' : kind] || T_OWNER.comment; return fill(rnd(o), v); }
+  if (kind === 'gift' && big) return fill(rnd(T_BIG), v);
+  if (kind === 'comment'){
+    if (/かわい|可愛|すき|好き/.test(text)) kind = 'cute';
+    else if (/こんにち|こんばん|おはよ|はじめまして|やっほ/.test(text)) kind = 'greet';
+    else if (/おやすみ|ばいばい|またね|落ちます/.test(text)) kind = 'bye';
+    else if (/ごはん|ご飯|おなか|お腹|おやつ/.test(text)) kind = 'food';
+    else if (/[?？]|なに|何|どう/.test(text)) kind = 'ask';
+  }
+  const hi = /こんばん/.test(text) ? 'こんばんは' : /おはよ/.test(text) ? 'おはようございます' : /はじめまして/.test(text) ? 'はじめまして' : 'こんにちは';
+  return fill(rnd((T[kind] || T.comment)[l]), v).replace(/\{hi\}/g, hi);
+}
+const STREAMER = [
+  [/おはよ/, ['ご主人、おはようわん！']], [/こんにち|こんばん/, ['ご主人、こんばんわん！今日もいっしょにがんばるわん']],
+  [/かわい|いい子|えらい/, ['えへへ、ご主人にほめられたわん！', 'もっとほめてわん！']],
+  [/おいで|こっち/, ['はーい！いま行くわん！']], [/おすわり|すわ/, ['おすわり！できたわん']], [/ジャンプ|とんで|跳/, ['えいっ！わん！']],
+  [/おやすみ|ねんね|寝/, ['ふわぁ…おやすみわん']], [/ごはん|おやつ/, ['ごはん！？やったわん！']],
+  [/みんな|視聴者|リスナー/, ['みんな、来てくれてありがとわん！']], [/[?？]/, ['うーん…わかんないけど、ご主人が言うならそうわん！']]
+];
+function mockStreamer(text){ for (const [re, lines] of STREAMER) if (re.test(text)) return rnd(lines); return rnd(['うんうん、ご主人の話たのしいわん', 'そうなんだ！さすがご主人わん', 'わんわん！{me}もそう思うわん']).replace(/\{me\}/g, me()); }
+// ---------- commands: viewers and the streamer can tell あおちゃん what to do ----------
+const CMDS = [
+  {k:'sit',   label:'おすわり', re:/おすわり|お座り|すわって|座って|すわれ|おすわ/, go:()=>setMode('sit', 6), line:['おすわり！', 'おすわりできたわん！']},
+  {k:'down',  label:'ふせ',     re:/ふせ|伏せ/, go:()=>setMode('down', 6), line:['ふせ！', 'ふせ、できたわん']},
+  {k:'paw',   label:'おて',     re:/おて|お手|おかわり/, go:()=>setMode('paw', 2.6), line:['おて！', 'はい、おてわん！']},
+  {k:'spin',  label:'くるくる', re:/まわって|回って|くるくる|ぐるぐる|まわれ/, go:()=>tailChase(), line:['くるくる〜！', 'まわるわん！']},
+  {k:'jump',  label:'ジャンプ', re:/ジャンプ|じゃんぷ|とんで|跳んで|ぴょん/, go:()=>{ setMode('idle', 2.4); jump(3); }, line:['ぴょーん！', 'えいっ！']},
+  {k:'come',  label:'おいで',   re:/おいで|こっちおいで|こっち来て|こっちきて|カモン/, go:()=>goTo(W() / 2, (floorTop() + floorBot()) / 2), line:['はーい！いま行くわん！']},
+  {k:'run',   label:'はしって', re:/はしって|走って|走れ|かけっこ|ダッシュ|はしれ/, go:()=>zoomies(), line:['いくわん！ぴゅーん！', 'はしるの大好きわん！']},
+  {k:'sleep', label:'ねんね',   re:/ねんね|寝て|ねて|おねんね/, go:()=>setMode('sleep', 12), line:['ふわぁ…ねんねするわん']},
+  {k:'roll',  label:'ごろん',   re:/ごろん|ころん|ごろごろ|ころがって|転がって/, go:()=>setMode('roll', 3), line:['ごろーん！']},
+  {k:'ball',  label:'ボール',   re:/ボール|とってこい|取ってこい|もってこい/, go:()=>throwBall(), line:['ボールだ！まてまて〜']},
+  {k:'dance', label:'おどって', re:/おどって|踊って|ダンス|おどれ/, go:()=>setMode('dance', 4), line:['ノリノリわん！']},
+  {k:'sniff', label:'くんくん', re:/くんくん|におい|匂い|かいで/, go:()=>{ pickTarget(true); setMode('sniff', 4); }, line:['くんくん…いいにおいがするわん']},
+  {k:'look',  label:'ふりむいて', re:/ふりむいて|振り向いて|ふりかえって|振り返って/, go:()=>setMode('look', clipOk.turn ? clipLen('turn') : 1.5), line:['なあに？', 'よんだ？わん']},
+  {k:'bark',  label:'ほえて',   re:/ほえて|吠えて|わんわん|ワンワン|しゃべって/, go:()=>setMode('idle', 2), line:['わんわん！', 'わん！わん！わん！']}
+];
+const findCmd = text => { const t = String(text || '').replace(/\s/g, ''); return t.length <= 30 ? CMDS.find(c=>c.re.test(t)) : null; };
+let lastCmd = 0; const cmdAt = {};
+const CMD_GAP = 3, CMD_SAME = 8, CMD_PERSON = 10;   // seconds: any command / same command / same person
+function runCmd(c, v, fromStreamer){
+  const now = Date.now();
+  if (!fromStreamer){
+    if (now - lastCmd < CMD_GAP * 1000 || now - (cmdAt[c.k] || 0) < CMD_SAME * 1000 || (v && now - (v.lastCmd || 0) < CMD_PERSON * 1000)) return false;
+    if (v) v.lastCmd = now;
+  }
+  lastCmd = now; cmdAt[c.k] = now; wake();
+  if (mode === 'sleep' && c.k !== 'sleep') setMode('idle', 1);
+  c.go();
+  const say = rnd(c.line);
+  const l = lvOf(v);
+  const fixed = isOwner(v) ? fill(rnd(T_OWNER.cmd), v) : v && l >= 2 && Math.random() < 0.6 ? callName(v, l) + '、' + say : say;
+  enqueue({kind:'cmd', v, pri: fromStreamer ? (v ? 9 : 10) : 7, fixed});
+  return true;
+}
+
+// ---------- AI adapter (through the local bridge; the key stays in the bridge) ----------
+let aiMode = Q.get('ai') === '1' ? 'ai' : 'mock';
+let askN = 0; const pending = new Map();
+function askAI(req){
+  return new Promise(res=>{
+    if (aiMode !== 'ai' || !wsOpen()) return res(null);
+    const id = 'q' + (++askN); const t = setTimeout(()=>{ pending.delete(id); res(null); }, 10000);
+    pending.set(id, txt=>{ clearTimeout(t); res(txt); });
+    sendWs({type:'ask', id, ...req});
+  });
+}
+function viewerInfo(v){ if (!v) return null; const l = lvOf(v); const o = isOwner(v); return {name: v.name, level: l + 1, levelName: o ? 'ご主人さま（飼い主）' : LEVELS[l].name, talk: o ? '絶対服従。いちばん近くて、敬いながら甘え、言われたことはよろこんで従う' : LEVELS[l].talk, call: callName(v, l), taps: v.taps, coins: v.coins}; }
+async function makeLine(item){
+  if (item.fixed) return item.fixed;
+  const fallback = item.kind === 'streamer' ? mockStreamer(item.text) : item.kind === 'joins' ? item.mock : mockLine(item.kind, item.v, item.text || '', (item.coins || 0) >= 100);
+  const ai = await askAI({kind: item.kind, viewer: viewerInfo(item.v), text: item.kind === 'gift' ? (item.coins ? item.coins + 'コイン' : '') : item.text || '', names: item.names || [], dogName: cfg.name, stage: STAGES[stage].name});
+  return (typeof ai === 'string' && ai.trim()) ? [...ai.trim()].slice(0, 80).join('') : fallback;
+}
+
+// ---------- speaking queue with rate limits ----------
+let GAP = clamp(parseFloat(Q.get('gap') || '6') || 6, 2, 60), COOL = clamp(parseFloat(Q.get('cool') || '30') || 30, 5, 300);
+const QMAX = 3, queue = [];
+let busy = false, lastComment = 0;
+function enqueue(item){
+  // priority: streamer 10, gift 6, level up 5, follow/share 4, joins 3, comments 1-4, taps 1
+  item.at = Date.now();
+  if (item.kind === 'comment'){
+    const n = queue.filter(q=>q.kind === 'comment');
+    if (n.length >= QMAX){ const low = n.reduce((a,b)=>a.pri <= b.pri ? a : b); if (low.pri >= item.pri) return false; queue.splice(queue.indexOf(low), 1); }
+  }
+  if (item.kind === 'cmd'){ for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === 'cmd') queue.splice(i, 1); if (showingKind === 'cmd' && endShow) endShow(); }
+  queue.push(item); queue.sort((a,b)=>b.pri - a.pri || a.at - b.at); pump(); return true;
+}
+async function pump(){
+  if (busy || REMOTE) return;
+  const now = Date.now();
+  const i = queue.findIndex(q=>q.kind !== 'comment' || now - lastComment >= GAP * 1000);
+  if (i < 0) return;
+  const item = queue.splice(i, 1)[0];
+  if (now - item.at > 30000 && item.kind !== 'streamer'){ pump(); return; }   // too old, drop
+  busy = true;
+  try {
+    if (item.kind === 'comment') lastComment = Date.now();
+    const line = await makeLine(item);
+    showingKind = item.kind;
+    await show(line, item.kind === 'streamer' || item.kind === 'joins' || (item.kind === 'cmd' && !item.v) ? null : item.v, item.kind === 'cmd');
+    showingKind = '';
+  } catch (e) { console.warn(e); }
+  busy = false; setTimeout(pump, 300);
+}
+setInterval(pump, 1000);
+
+// ---------- viewers and presence ----------
+// TikTok sends no leave event, so a viewer counts as gone after IDLE seconds with no activity.
+const MAX_HERE = Math.max(1, parseInt(Q.get('max') || '30', 10) || 30);
+const IDLE = Math.max(5, parseFloat(Q.get('idle') || '600') || 600);
+const hereList = () => [...viewers.values()].filter(v=>v.here);
+function viewer(id, name, avatar){
+  id = String(id || 'anon'); let v = viewers.get(id);
+  if (!v){ v = {id, name: String(name || id).slice(0, 24), taps:0, coins:0, lastReply:0}; viewers.set(id, v); }
+  else if (name) v.name = String(name).slice(0, 24);
+  if (typeof avatar === 'string' && /^https:\/\//.test(avatar)) v.avatar = avatar;
+  v.last = Date.now();
+  if (!v.here){ v.here = true; const h = hereList(); if (h.length > MAX_HERE) h.sort((a,b)=>a.last - b.last).slice(0, h.length - MAX_HERE).forEach(x=>x.here = false); }
+  return v;
+}
+setInterval(()=>{ const now = Date.now(); let ch = false; hereList().forEach(v=>{ if (now - v.last > IDLE * 1000){ v.here = false; ch = true; } }); if (ch) refresh(); }, 2000);
+function levelCheck(v, before){
+  const a = levelOf(before), b = levelOf(affection(v));
+  if (b > a){ toast(v.name + 'さんと ' + LEVELS[b].name + '！'); hearts(6, true); spin(); joy(2.5); enqueue({kind:'levelup', v, pri:5}); }
+}
+let joinBuf = [], joinT = 0, lastTapLine = 0;
+function giftJoy(c){
+  // the more coins, the bigger the joy: a wiggle and hop, more hops, a dance, then running laps
+  wiggleT = 1; perkT = 1.5;
+  if (c >= 1000){ toast('大感謝！' + num(c) + 'コイン'); zoomies(); }
+  else if (c >= 100){ setMode('dance', 3); jump(2); }
+  else if (c >= 10){ if (!MOVING.has(mode)) setMode('idle', 2.2); jump(2); if (mode !== 'fetch' && mode !== 'back') setTimeout(throwBall, 1400); }
+  else { jump(1); }
+}
+function setOwnerId(id){ ownerId = id; try { if (keep){ if (id) localStorage.setItem(STORE + '_owner', id); else localStorage.removeItem(STORE + '_owner'); } } catch (e) {} }
+function ownerCheck(v){
+  if (v.coins < OWNER_COINS || isOwner(v)) return;
+  const cur = ownerId && viewers.get(ownerId);
+  if (cur && cur.coins >= v.coins) return;   // the current owner has sent as much or more
+  setOwnerId(v.id);
+  const el = $('ownerFx');
+  $('ownerName').textContent = v.name + 'さまが 新しい飼い主に';
+  $('ownerSub').textContent = cfg.name + 'は 絶対服従！';
+  el.classList.add('on'); clearTimeout(ownerFxT); ownerFxT = setTimeout(()=>el.classList.remove('on'), 5200);
+  hearts(30, true); joy(6); feed('👑 ' + v.name + 'さんが飼い主になりました');
+  setTimeout(()=>{ setMode('dance', 3.5); jump(3); }, 400);
+  for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === 'gift' && queue[i].v === v) queue.splice(i, 1);
+  enqueue({kind:'owner', v, pri:9, fixed: fill(rnd(['{n}、きょうから{me}のご主人さまわん！なんでも言うこと聞くわん！', '{n}が飼い主さま…！{me}、ぜったいについていくわん！']), v)});
+}
+let ownerFxT = 0;
+const ACT = {
+  like(d){
+    const n = Math.max(0, Math.floor(Number(d.likeCount ?? 1) || 0)); if (!n) return;
+    const v = viewer(d.userId, d.nickname, d.avatar), before = affection(v);
+    v.taps += n; taps += n; if (Number.isFinite(d.totalLikeCount) && d.totalLikeCount > streamLikes) streamLikes = d.totalLikeCount;
+    jump(); hearts(Math.min(n, 6)); levelCheck(v, before); pep(Math.min(0.15, n * 0.01)); joy(Math.min(1.2, 0.4 + n * 0.04));
+    if (Date.now() - lastTapLine > 45000 && Math.random() < 0.3){ lastTapLine = Date.now(); enqueue({kind:'tap', v, pri:1}); }
+  },
+  gift(d){
+    const c = Math.max(0, Math.floor(Number(d.coins ?? (Number(d.diamondCount || 0) * Number(d.repeatCount || 1))) || 0)); if (!c) return;
+    const v = viewer(d.userId, d.nickname, d.avatar), before = affection(v);
+    v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
+    feed(v.name + 'さんから ' + num(c) + 'コインのギフト');
+    giftJoy(c); joy(clamp(1.5 + Math.log10(c + 1), 1.5, 5));
+    const waiting = queue.find(q=>q.kind === 'gift' && q.v === v && !q.fixed);
+    if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); }   // one thank-you for a run of gifts
+    else enqueue({kind:'gift', v, pri:6, coins:c});
+    levelCheck(v, before);
+    ownerCheck(v);
+  },
+  join(d){
+    const known = viewers.get(String(d.userId || 'anon')), was = known && known.here;
+    const v = viewer(d.userId, d.nickname, d.avatar); if (was) return;
+    feed(v.name + 'さんが来たよ'); joinBuf.push(v); pep(0.03);
+    if (isOwner(v) || levelOf(affection(v)) >= 2) joy(isOwner(v) ? 3 : 1.5);   // a friend is back: tail goes
+    clearTimeout(joinT); joinT = setTimeout(flushJoins, 2500);
+  },
+  comment(d){
+    const text = String(d.text ?? d.comment ?? '').slice(0, 80); if (!text) return;
+    const v = viewer(d.userId, d.nickname, d.avatar); feed(v.name + '「' + text + '」');
+    pep(0.04);
+    if (curiousT <= 0 && !talking && Math.random() < 0.35){ curiousT = 1.4; tiltA = rnd([0.2, -0.17]); perkT = 1; }   // a head tilt, like a dog hearing its name
+    const c = findCmd(text); if (c && runCmd(c, v, isOwner(v))) return;   // the owner's commands skip the waits
+    const now = Date.now(); if (now - (v.lastReply || 0) < COOL * 1000) return;
+    const toDog = text.includes(me()) || text.includes(cfg.name), q = /[?？]/.test(text);
+    const pri = 1 + (toDog ? 2 : 0) + (q ? 1 : 0) + levelOf(affection(v)) * 0.3;
+    if (enqueue({kind:'comment', v, text, pri})) v.lastReply = now;
+  },
+  follow(d){ const v = viewer(d.userId, d.nickname, d.avatar); feed(v.name + 'さんがフォローしてくれた'); jump(); hearts(5); enqueue({kind:'gift', v, pri:4, fixed: fill(rnd(['{n}、フォローありがとうございます！','{n}、フォローありがと！']), v)}); },
+  share(d){ const v = viewer(d.userId, d.nickname, d.avatar); feed(v.name + 'さんがシェアしてくれた'); jump(); hearts(5); enqueue({kind:'gift', v, pri:4, fixed: fill('{n}、シェアありがとうございます！', v)}); },
+  streamer(d){
+    const text = String(d.text || '').slice(0, 120); if (!text) return;
+    const c = findCmd(text) || (/おやすみ/.test(text) && text.length <= 12 ? CMDS.find(x=>x.k === 'sleep') : null);
+    if (c){ runCmd(c, null, true); return; }
+    enqueue({kind:'streamer', text, pri:10});
+  },
+  reset(){ taps = coins = streamLikes = 0; viewers.clear(); queue.length = 0; setOwnerId(''); },
+  owner_reset(){ setOwnerId(''); toast('飼い主をリセットしました'); }
+};
+function flushJoins(){
+  const list = joinBuf.splice(0); if (!list.length) return;
+  if (list.length === 1){ enqueue({kind:'join', v:list[0], pri:3}); return; }
+  const names = list.slice(0, 3).map(v=>v.name + 'さん').join('、') + (list.length > 3 ? 'ほか' + (list.length - 3) + '人' : '');
+  enqueue({kind:'joins', names: list.slice(0, 5).map(v=>v.name), pri:3, mock: names + '、いらっしゃい！ゆっくりしていってね'});
+}
+function act(type, d){
+  // in remote mode, inputs go to the overlay through the bridge instead
+  if (REMOTE){ sendWs({type, ...d}); return; }
+  handleEvent({type, ...d});
+}
+function handleEvent(d){
+  if (typeof d === 'string'){ try { d = JSON.parse(d); } catch (e) { return; } }
+  if (!d || typeof d !== 'object') return;
+  const t = d.type === 'tap' ? 'like' : d.type === 'member' ? 'join' : d.type === 'chat' ? 'comment' : d.type;
+  if (t === 'reply'){ const f = pending.get(d.id); if (f){ pending.delete(d.id); f(d.error ? null : d.text); } return; }
+  if (t === 'said'){ if (REMOTE){ speakAloud(String(d.text || '')); logLine(String(d.text || '')); } return; }
+  if (REMOTE || !Object.prototype.hasOwnProperty.call(ACT, t)) return;
+  wake(); ACT[t](d); refresh();
+}
+
+// ---------- growth + panels ----------
+function refresh(){
+  const g = growth(), s = stageOf(g);
+  if (s !== stage){ if (s > stage){ toast('進化！ ' + STAGES[s].name); hearts(10, true); jump(); } stage = s; dogEl.dataset.stage = s; }
+  $('hCount').textContent = num(g);
+  const nh = hereList().length;
+  $('hStage').textContent = 'ステージ' + (s+1) + ' ' + STAGES[s].name + (nh ? '・' + nh + '人あそびに来てる' : '');
+  const nxt = STAGES[s+1];
+  $('barFill').style.width = (nxt ? (g - STAGES[s].at) / (nxt.at - STAGES[s].at) * 100 : 100) + '%';
+  document.querySelectorAll('#stages button').forEach((b,i)=>b.classList.toggle('cur', i === s));
+  const list = [...viewers.values()].sort((a,b)=>affection(b) - affection(a));
+  $('boardList').innerHTML = list.length ? list.slice(0,5).map((v,i)=>{
+    const p = affection(v), l = levelOf(p), nx = LEVELS[l+1], w = nx ? (p - LEVELS[l].at) / (nx.at - LEVELS[l].at) * 100 : 100;
+    return '<li' + (isOwner(v) ? ' class="owner"' : '') + '><span>' + (i+1) + '. ' + esc(v.name) + '</span><span>Lv' + (l+1) + ' ' + LEVELS[l].name + '</span><i><b style="width:' + w.toFixed(1) + '%"></b></i></li>';
+  }).join('') : '<li>コメントしてね</li>';
+  $('vtab').innerHTML = list.map(v=>{ const l = levelOf(affection(v)); return '<tr><td>' + (isOwner(v) ? '👑' : '') + esc(v.name) + '</td><td>' + (v.here ? '●' : '') + '</td><td>Lv' + (l+1) + ' ' + LEVELS[l].name + '</td><td>' + (isOwner(v) ? '絶対服従' : LEVELS[l].talk) + '</td><td class="n">' + num(v.coins) + '</td></tr>'; }).join('') || '<tr><td colspan="5">まだ誰もいません</td></tr>';
+  try { if (keep) localStorage.setItem(STORE, JSON.stringify({taps, coins, viewers:[...viewers.values()].map(({id,name,taps,coins})=>({id,name,taps,coins}))})); } catch (e) {}
+}
+
+// ---------- bridge connection ----------
+let ws = null;
+const wsUrl = Q.get('ws') || (!SRC && /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.host) ? 'ws://' + location.host : '');
+const wsOpen = () => ws && ws.readyState === 1;
+function sendWs(o){ if (wsOpen()) try { ws.send(JSON.stringify(o)); } catch (e) {} }
+function connect(){
+  if (!wsUrl) return;
+  try { ws = new WebSocket(wsUrl); } catch (e) { return; }
+  ws.onopen = () => { $('wsState').textContent = 'つながっています'; $('wsState').classList.add('ok'); sendWs({type:'hello', role: REMOTE ? 'remote' : 'overlay'}); };
+  ws.onmessage = ev => handleEvent(ev.data);
+  ws.onclose = () => { $('wsState').textContent = 'つながっていません'; $('wsState').classList.remove('ok'); setTimeout(connect, 3000); };
+}
+connect();
+// ---------- TikTok LIVE straight into the page (TikFinity on this PC, or Euler Stream) ----------
+if (SRC && !REMOTE && window.TikDirect){
+  const say = (st, txt) => { const m = {live:'TikTok につながっています', app:'TikFinity につながっています', noapp:'TikFinity が見つかりません（配信するパソコンで起動してください）', connecting:'つないでいます…', offline:'配信が始まるのを待っています', closed:'切れました。つなぎ直しています…', error: txt || 'つながりませんでした'}[st] || st;
+    $('wsState').textContent = m; $('wsState').classList.toggle('ok', st === 'live' || st === 'app'); if (st === 'error' || st === 'noapp') feed(m); };
+  TikDirect.connect({src: SRC, user: USER, key: Q.get('key') || '', port: Q.get('port'), onEvent: handleEvent, onStatus: say});
+}
+// ---------- OBS URL builder ----------
+function obsUrl(){
+  const u = $('oUser').value.replace(/^@/, '').trim().toLowerCase(), src = $('oSrc').value, key = $('oKey').value.trim();
+  $('oKeyRow').hidden = src !== 'euler';
+  if (!/^[a-z0-9._]{2,24}$/.test(u)) return '';
+  if (src === 'euler' && !key) return '';
+  const p = new URLSearchParams({overlay: '1', src, user: u}); if (src === 'euler') p.set('key', key);
+  if (cfg.name !== 'あおちゃん') p.set('name', cfg.name);
+  ['owner', 'coin', 'img'].forEach(k => { if (Q.get(k)) p.set(k, Q.get(k)); });
+  return location.origin + location.pathname + '?' + p.toString();
+}
+function obsShow(){ const u = obsUrl(); $('obsOut').textContent = u || ($('oSrc').value === 'euler' ? 'ユーザー名とキーを入れると、ここに URL が出ます' : 'ユーザー名を入れると、ここに URL が出ます'); }
+['oUser', 'oSrc', 'oKey'].forEach(id => { $(id).addEventListener('input', obsShow); $(id).addEventListener('change', obsShow); });
+if (USER) $('oUser').value = USER; if (SRC) $('oSrc').value = SRC;
+obsShow();
+$('obsCopy').addEventListener('click', ()=>{ const u = obsUrl(); if (!u) return; const b = $('obsCopy'); const done = t => { b.textContent = t; setTimeout(()=>b.textContent = 'URL をコピー', 2000); };
+  try { navigator.clipboard.writeText(u).then(()=>done('コピーしました'), ()=>done('上の URL を選んでコピーしてください')); } catch (e) { done('上の URL を選んでコピーしてください'); } });
+// ---------- export / import of the record ----------
+function exportText(){ return JSON.stringify({app: 'aochan', v: 1, user: USER, owner: ownerId, taps, coins, viewers: [...viewers.values()].map(({id, name, taps, coins}) => ({id, name, taps, coins}))}); }
+function importText(t){
+  const o = JSON.parse(t);
+  if (!o || o.app !== 'aochan' || !Array.isArray(o.viewers)) throw new Error('あおちゃんの記録ではありません');
+  const n = x => Math.max(0, Math.floor(Number(x) || 0));
+  viewers.clear();
+  for (const x of o.viewers.slice(0, 2000)){ const id = String(x && x.id || '').slice(0, 40); if (!id) continue; viewers.set(id, {id, name: String(x.name || id).slice(0, 24), taps: n(x.taps), coins: n(x.coins), lastReply: 0, here: false}); }
+  taps = n(o.taps); coins = n(o.coins);
+  setOwnerId(o.owner && viewers.has(String(o.owner)) ? String(o.owner) : '');
+  refresh(); return viewers.size;
+}
+const ioMsg = t => { $('ioMsg').textContent = t; };
+$('ioOpen').addEventListener('click', ()=>{ $('io').classList.add('on'); ioMsg(''); });
+$('ioClose').addEventListener('click', ()=>$('io').classList.remove('on'));
+$('ioOut').addEventListener('click', ()=>{ $('ioText').value = exportText(); $('ioText').select(); const no = () => ioMsg('書き出しました。選ばれた文字をコピーしてください'); try { navigator.clipboard.writeText($('ioText').value).then(()=>ioMsg('書き出して、コピーしました'), no); } catch (e) { no(); } });
+$('ioFile').addEventListener('click', ()=>{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], {type: 'application/json'})); a.download = 'aochan-' + (USER || 'local') + '.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000); ioMsg('ファイルにしました'); });
+$('ioIn').addEventListener('click', ()=>{
+  const t = $('ioText').value.trim(); if (!t){ ioMsg('貼ってから押してください'); return; }
+  if (!confirm('いまの記録を、貼った記録に置きかえますか？')) return;
+  try { ioMsg(importText(t) + '人ぶん読み込みました' + (keep ? '' : '（keep=1 でないので、ページを開き直すと消えます）')); } catch (e) { ioMsg('読み込めませんでした: ' + (e.message || '形がちがいます')); }
+});
+addEventListener('keydown', e => { if (e.shiftKey && (e.key === 'E' || e.key === 'e') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || '')){ $('io').classList.toggle('on'); ioMsg(''); } });
+
+// ---------- test panel ----------
+const SAMPLE = [['yuki_01','ゆき'],['taro.dev','たろう'],['mimi_cat','みみ'],['kenta88','けんた'],['sora_sky','そら'],['hana_7','はな']];
+const NAMES = ['あかり','いつき','うみ','えま','おと','かい','きらら','くう','けい','こはる','さく','しずく','すず','せな','そうた','ちひろ','つむぎ','とわ','なぎ','にこ','ねね','のあ','はると','ひなた','ふう','ほのか','まお','みなと','むぎ','めい','もも','ゆい','らん','りお','るな','れん'];
+const LINES = ['こんばんは！','あおちゃんかわいい','はじめまして','もふもふだ〜','おなかすいた','がんばれ！','あおちゃん何歳？','すき','おやすみ〜','今日なにしてた？'];
+let joinN = 0;
+$('who').innerHTML = '<option value="">ランダムな視聴者</option>' + SAMPLE.map(([id,n])=>'<option value="' + id + '">' + n + '</option>').join('');
+function pick(){ const v = $('who').value; return v ? SAMPLE.find(x=>x[0] === v) : rnd(SAMPLE); }
+const newJoin = () => { const n = NAMES[joinN % NAMES.length] + (joinN >= NAMES.length ? Math.floor(joinN / NAMES.length) + 1 : ''); joinN++; act('join', {userId:'guest_' + joinN, nickname:n}); };
+[1,10,100].forEach(n=>$('t'+n).addEventListener('click', ()=>{ const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:n}); }));
+document.querySelectorAll('button.gift').forEach(b=>b.addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:+b.dataset.c}); }));
+$('ownerReset').addEventListener('click', ()=>act('owner_reset', {}));
+$('j1').addEventListener('click', newJoin);
+$('j5').addEventListener('click', ()=>{ for (let i=0;i<5;i++) setTimeout(newJoin, i * 200); });
+$('cm').addEventListener('click', ()=>{ const [id,nm] = pick(); act('comment', {userId:id, nickname:nm, text:rnd(LINES)}); });
+const sendComment = () => { const t = $('cText').value.trim(); if (!t) return; const [id,nm] = pick(); act('comment', {userId:id, nickname:nm, text:t}); $('cText').value = ''; };
+$('cSend').addEventListener('click', sendComment);
+$('cText').addEventListener('keydown', e=>{ if (e.key === 'Enter' && !e.isComposing) sendComment(); });
+const sendStreamer = () => { const t = $('sText').value.trim(); if (!t) return; act('streamer', {text:t}); $('sText').value = ''; };
+$('sSend').addEventListener('click', sendStreamer);
+$('sText').addEventListener('keydown', e=>{ if (e.key === 'Enter' && !e.isComposing) sendStreamer(); });
+$('reset').addEventListener('click', ()=>act('reset', {}));
+$('cmdRow').innerHTML = CMDS.map(c=>'<button class="alt" data-k="' + c.k + '">' + c.label + '</button>').join('');
+$('cmdRow').addEventListener('click', e=>{ const b = e.target.closest('button'); if (!b) return; const c = CMDS.find(x=>x.k === b.dataset.k); const [id,nm] = pick(); act('comment', {userId:id, nickname:nm, text:c.label}); });
+$('poseSlots').innerHTML = POSE_KEYS.map(([k,n])=>'<label>' + n + '<input type="file" accept="image/png,image/webp,image/gif" data-k="' + k + '"></label>').join('');
+host.addEventListener('dragover', e=>e.preventDefault());
+host.addEventListener('drop', e=>{
+  e.preventDefault();
+  [...(e.dataTransfer.files || [])].forEach(f=>{
+    if (!/^image\//.test(f.type)) return;
+    const k = slotFromName(f.name), r = new FileReader();
+    r.onload = () => { if (k){ poseImgs[k] = r.result; poseShown = '-'; feed('「' + POSE_KEYS.find(x=>x[0] === k)[1] + '」の絵を入れました'); } else { customImg = r.result; drawDog(); feed('あおちゃんの絵を入れ替えました'); } };
+    r.readAsDataURL(f);
+  });
+});
+$('poseSlots').addEventListener('change', e=>{ const f = e.target.files && e.target.files[0], k = e.target.dataset.k; if (!f || !k) return; const r = new FileReader(); r.onload = () => { poseImgs[k] = r.result; poseShown = '-'; }; r.readAsDataURL(f); });
+let autoT = 0; const autoB = $('auto');
+autoB.addEventListener('click', ()=>{
+  if (autoT){ clearInterval(autoT); autoT = 0; autoB.textContent = '配信っぽく自動'; autoB.classList.remove('on'); return; }
+  autoB.textContent = '自動を止める'; autoB.classList.add('on');
+  autoT = setInterval(()=>{
+    const r = Math.random(), w = SAMPLE[Math.min(SAMPLE.length - 1, Math.floor(Math.random() ** 2 * SAMPLE.length))];
+    if (r < 0.04) act('gift', {userId:w[0], nickname:w[1], coins:rnd([1,1,5,30,100])});
+    else if (r < 0.1) act('comment', {userId:w[0], nickname:w[1], text:rnd(LINES)});
+    else if (r < 0.13) newJoin();
+    else if (r < 0.16) act('comment', {userId:w[0], nickname:w[1], text:rnd(CMDS).label});
+    else act('like', {userId:w[0], nickname:w[1], likeCount:1 + Math.floor(Math.random() * Math.random() * 12)});
+  }, 400);
+});
+const stEl = $('stages');
+stEl.innerHTML = STAGES.map((s,i)=>'<button data-i="'+i+'"><span><b>'+(i+1)+'</b> '+s.name+'</span><span>'+num(s.at)+'ポイント〜</span></button>').join('');
+stEl.addEventListener('click', e=>{ const b = e.target.closest('button'); if (!b) return; const need = STAGES[+b.dataset.i].at - growth(); if (need > 0) act('like', {userId:'test', nickname:'テスト', likeCount:need}); });
+$('lvNote').textContent = 'なつき度: ' + LEVELS.map((l,i)=>'Lv' + (i+1) + ' ' + l.name + '（' + num(l.at) + '〜、' + l.talk + '）').join('、');
+// voice: mic (speech-to-text) and read-aloud
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micOn = false;
+$('mic').addEventListener('click', ()=>{
+  if (!SR){ $('micNote').textContent = 'このブラウザではマイクの文字起こしが使えません。手元のChromeで開くと使えます。'; return; }
+  if (micOn){ micOn = false; try { rec.stop(); } catch (e) {} $('mic').classList.remove('on'); $('mic').textContent = 'マイクで話す'; return; }
+  try {
+    rec = new SR(); rec.lang = 'ja-JP'; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal){ const t = e.results[i][0].transcript.trim(); if (t) act('streamer', {text:t}); } };
+    rec.onerror = e => { $('micNote').textContent = 'マイクが使えませんでした（' + (e.error || 'エラー') + '）。'; };
+    rec.onend = () => { if (micOn) try { rec.start(); } catch (e) {} };
+    rec.start(); micOn = true; $('mic').classList.add('on'); $('mic').textContent = 'マイクを止める';
+  } catch (e) { $('micNote').textContent = 'マイクが使えませんでした。手元のChromeで開くと使えます。'; }
+});
+const ttsB = $('tts'); const ttsLabel = () => { ttsB.textContent = ttsOn ? '読み上げ オン' : '読み上げ オフ'; ttsB.classList.toggle('on', ttsOn); }; ttsLabel();
+ttsB.addEventListener('click', ()=>{ ttsOn = !ttsOn; ttsLabel(); if (ttsOn) speakAloud('読み上げをはじめるわん'); });
+const aiSel = $('aiMode'); aiSel.value = aiMode; aiSel.addEventListener('change', ()=>{ aiMode = aiSel.value; });
+const gapI = $('gap'), coolI = $('cool'); gapI.value = GAP; coolI.value = COOL;
+gapI.addEventListener('change', ()=>{ GAP = clamp(+gapI.value || 6, 2, 60); gapI.value = GAP; });
+coolI.addEventListener('change', ()=>{ COOL = clamp(+coolI.value || 30, 5, 300); coolI.value = COOL; });
+// look
+const cName = $('cName'); cName.value = cfg.name;
+cName.addEventListener('input', ()=>{ cfg.name = cName.value.trim() || 'あおちゃん'; $('hName').textContent = cfg.name; });
+$('hName').textContent = cfg.name;
+$('cImg').addEventListener('change', e=>{ const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { customImg = r.result; drawDog(); }; r.readAsDataURL(f); });
+const cBg = $('cBg'); cBg.value = bgMode;
+cBg.addEventListener('change', ()=>applyBg(cBg.value));
+addEventListener('keydown', e=>{
+  if (e.target.matches('input,select,textarea')) return;
+  if (e.code === 'Space'){ e.preventDefault(); const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:1}); }
+  if (e.key === 'Escape' && document.body.classList.contains('ov')){ cBg.value = 'normal'; applyBg('normal'); }
+});
+window.aochan = {handleEvent, act, viewers, here: hereList, stages: STAGES, levels: LEVELS, get growth(){ return growth(); }, get stage(){ return stage; }, get queue(){ return queue.slice(); }, setAI(m){ aiMode = m; aiSel.value = m; }, get clip(){ return clipKey; }, get mode(){ return mode; }, get clips(){ return Object.keys(clipOk); }, get owner(){ return ownerId; }, exportText, importText, feel(k){ if (k === 'yawn') yawnT = 1.6; else if (k === 'tilt'){ curiousT = 1.4; tiltA = 0.2; } else joy(3); }};
+pos.x = W() * 0.5; pos.y = (floorTop() + floorBot()) / 2;
+stage = stageOf(growth()); dogEl.dataset.stage = stage; refresh();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
