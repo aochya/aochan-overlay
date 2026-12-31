@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 #hud .st{font-size:15px}
 #hud .cnt{font-weight:800;font-size:30px;text-align:right;line-height:1}
 #hud .cnt small{display:block;font-size:13px;font-weight:500}
-#board{left:12px;bottom:36px;width:min(250px,46%);background:rgba(70,30,5,.42);border-radius:14px;padding:8px 10px;font-size:13px;text-shadow:none}
+#board{left:12px;top:64px;width:min(250px,46%);background:rgba(70,30,5,.42);border-radius:14px;padding:8px 10px;font-size:13px;text-shadow:none}
 #board h3{margin:0 0 4px;font-size:13px;font-weight:800}
 #board ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 #board li.top1 span:first-child{color:#ffd54a}#board li.top2 span:first-child{color:#e6eef5}#board li.top3 span:first-child{color:#f3b07a}
@@ -47,7 +47,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 #board li.vip span:first-child::after{content:' 💖';font-weight:800}
 #toast{left:50%;top:15%;transform:translate(-50%,-50%) scale(.6);opacity:0;font-weight:800;font-size:clamp(18px,3.4vw,30px);background:rgba(232,52,78,.88);border-radius:999px;padding:4px 18px;text-shadow:none;transition:opacity .3s,transform .3s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#feed{right:12px;bottom:36px;width:min(300px,48%);display:grid;gap:5px;justify-items:end;font-size:15px;font-weight:700;text-shadow:none}
+#feed{right:12px;top:64px;width:min(300px,48%);display:grid;gap:5px;justify-items:end;font-size:15px;font-weight:700;text-shadow:none}
 #feed div{background:rgba(30,15,5,.78);color:#fff;border-radius:10px;padding:4px 11px;animation:fade 9s forwards;max-width:100%;overflow:hidden;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 @keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
 /* dog: the user's own picture, moved as a whole */
@@ -94,7 +94,7 @@ body.tall #board h3{font-size:17px;margin-bottom:6px}
 body.tall #board li{font-size:17px;font-weight:700;line-height:1.3}
 body.tall #board ol.two{grid-template-columns:minmax(0,1fr);gap:5px}
 body.tall #board li i{height:5px}
-body.tall #feed{top:30%;bottom:auto;right:8px;width:min(300px,50%);font-size:16px}
+body.tall #feed{top:64px;bottom:auto;right:8px;width:min(300px,50%);font-size:16px}
 body.tall #toast{top:40%}
 body.tall #bar{height:18px}
 body.tall #bubble{font-size:calc(40px * var(--cap,1));max-width:min(900px,90%);padding:14px 26px 16px;border-radius:30px;border:4px solid #ffb3c3;line-height:1.3}
@@ -1127,13 +1127,13 @@ let talking = false, ttsOn = Q.get('tts') === '1';
 const BUBBLE_FOLLOW = Q.get('bubble') === 'follow';
 document.documentElement.style.setProperty('--cap', clamp(parseFloat(Q.get('cap') || '1') || 1, 0.5, 2));   // ?cap=1.2: captions bigger, 0.8 smaller   // ?bubble=follow: the old way, riding above あおちゃん
 let tailX = 40;
-const elBoard = $('board');   // the ranking sits top left; keep the caption under it
+const elBoard = $('board');   // the ranking (top left) and comments (top right) sit at the top; keep the caption under them
 function placeBubble(s, jy){
   if (!bubble.classList.contains('on')) return;
   const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
   let x, y;
   if (BUBBLE_FOLLOW){ x = clamp(pos.x - bw / 2, 8, Math.max(8, W() - bw - 8)); y = Math.max(8, pos.y - s * DOG_RATIO - jy - bh - 6); }
-  else { x = Math.max(8, (W() - bw) / 2); y = tall() ? Math.max(8, H() * 0.47 - bh, Math.min(H() * 0.6 - bh, Math.max(elFeed.children.length ? elFeed.getBoundingClientRect().bottom : 0, elBoard.getBoundingClientRect().bottom) + 14)) : Math.max(8, Math.min(H() * 0.16, H() - bh - 8)); }
+  else { const ht = host.getBoundingClientRect().top; x = Math.max(8, (W() - bw) / 2); y = tall() ? Math.max(8, H() * 0.47 - bh, Math.min(H() * 0.6 - bh, Math.max(elFeed.children.length ? elFeed.getBoundingClientRect().bottom - ht : 0, elBoard.getBoundingClientRect().bottom - ht) + 14)) : Math.max(8, Math.min(H() * 0.55 - bh, Math.max(H() * 0.16, (elFeed.children.length ? elFeed.getBoundingClientRect().bottom - ht : 0) + 14, elBoard.getBoundingClientRect().bottom - ht + 14))); }
   bubble.style.transform = `translate(${x}px, ${y}px)`;
   tailX += (clamp(pos.x - x, 22, bw - 22) - tailX) * 0.08;   // the tail glides toward あおちゃん instead of jumping
   bubble.style.setProperty('--tail', tailX.toFixed(1) + 'px');
