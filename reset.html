@@ -22,6 +22,11 @@
 <label><input type="checkbox" id="owner"> 飼い主（👑）も外す</label>
 <button id="undo" hidden>元に戻す</button>
 <div id="state">あおちゃんをさがしています…</div>
+<hr style="width:100%;border:0;border-top:1px solid rgba(255,255,255,.25);margin:4px 0">
+<button id="gReset" style="min-height:48px;font-size:18px;background:#ffd84d;color:#7a3b12;box-shadow:0 3px 0 #b38a10">ギフトの目標を0にする</button>
+<button id="gUndo" hidden style="padding:10px;font-size:15px;background:#fff;color:#b8466a">元に戻す</button>
+<button id="gTest" style="padding:8px;font-size:13px;background:#5a3a22;color:#fff">ためし：1つ目の目標に1つ足す（配信に映ります）</button>
+<div id="gState" style="font-size:13px;opacity:.9">目標カウンターをさがしています…</div>
 <script>
 {
   // Sends a なつき度 reset to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
@@ -52,6 +57,23 @@
     b.classList.remove('sure'); b.textContent = 'リセットしました'; setTimeout(() => b.textContent = 'なつき度をリセット', 1500);
   };
   $('undo').onclick = () => send('undo');
+  // the gift goal counter (goal.html)
+  let gchan = null; try { gchan = new BroadcastChannel('aochan-goal'); } catch {}
+  let gSeen = 0, gInfo = null, gSure = 0;
+  const gsend = cmd => { try { gchan && gchan.postMessage({type: 'goal-cmd', cmd, user: user || undefined}); } catch {} };
+  if (gchan) gchan.onmessage = ev => { const m = ev.data; if (!m || m.type !== 'goal-state') return; if (user && m.user !== user) return; gSeen = Date.now(); gInfo = m; gShow(); };
+  function gShow(){
+    const el = $('gState');
+    if (!gchan || Date.now() - gSeen > 5000 || !gInfo){ el.className = 'ng'; el.textContent = '目標カウンター（goal.html）が見つかりません'; $('gUndo').hidden = true; return; }
+    el.className = 'ok'; el.textContent = gInfo.goals.map(g => g.name + ' ' + g.count + ' / ' + g.target).join('　');
+    $('gUndo').hidden = !gInfo.undo; if (gInfo.undo) $('gUndo').textContent = '元に戻す（あと' + gInfo.undo + '秒）';
+  }
+  $('gReset').onclick = () => { const b = $('gReset');
+    if (Date.now() > gSure){ gSure = Date.now() + 3000; b.textContent = 'もう一度押すと0にします'; setTimeout(() => { if (Date.now() > gSure) b.textContent = 'ギフトの目標を0にする'; }, 3100); return; }
+    gSure = 0; gsend('reset'); b.textContent = '0にしました'; setTimeout(() => b.textContent = 'ギフトの目標を0にする', 1500); };
+  $('gUndo').onclick = () => gsend('undo');
+  $('gTest').onclick = () => gsend('test');
+  setInterval(() => { gsend('ping'); gShow(); }, 1000);
   setInterval(() => { send('ping'); show(); }, 1000);
   send('ping'); show();
 }
