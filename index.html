@@ -159,13 +159,14 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .sweat{position:absolute;z-index:8;pointer-events:none;animation:sweat .8s ease-out forwards}
 @keyframes sweat{to{transform:translate(var(--dx),24px);opacity:0}}
 .gramps{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
-.gramps svg{width:100%;height:100%;display:block;overflow:visible}
-.gramps .arm{transform-box:view-box;transform-origin:22px 37px}
+.gramps img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gramps .arm{transform-origin:57.2% 30.4%}
 .gramps.pat .arm{animation:gpat .55s ease-in-out infinite alternate}
 .gramps.wave .arm{animation:gwave .35s ease-in-out infinite alternate}
-.gramps.walk svg{animation:gbob .5s ease-in-out infinite alternate}
-@keyframes gpat{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
-@keyframes gwave{from{transform:rotate(60deg)}to{transform:rotate(95deg)}}
+.gramps .gin{position:absolute;inset:0}
+.gramps.walk .gin{animation:gbob .5s ease-in-out infinite alternate}
+@keyframes gpat{from{transform:rotate(-9deg)}to{transform:rotate(6deg)}}
+@keyframes gwave{from{transform:rotate(40deg)}to{transform:rotate(70deg)}}
 @keyframes gbob{to{transform:translateY(-2%)}}
 .yoshi{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#5a3a1a;background:#fff;border:3px solid #e8c9a0;border-radius:18px;padding:.15em .55em;white-space:nowrap;transform:translate(-50%,-100%);animation:yoshi 1.4s ease-out forwards}
 @keyframes yoshi{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.08}25%,80%{scale:1;opacity:1}100%{opacity:0}}
@@ -177,18 +178,18 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 .gthanks.ny{background:linear-gradient(135deg,#ff3b5c,#ffb703 50%,#ff3b5c);box-shadow:0 0 0 6px #ffd84d,0 0 50px rgba(255,200,60,.95);font-size:1.25em}
 .daruma{position:absolute;left:0;top:0;z-index:5;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));transform-origin:50% 100%}
-.daruma svg{width:100%;height:100%;display:block;overflow:visible}
+.daruma img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.daruma{overflow:visible}
 .daruma.in{animation:dIn .7s cubic-bezier(.3,1.6,.5,1) both}
 .daruma.out{animation:dOut .6s ease-in forwards}
-.daruma.wobble svg{animation:dWob .6s ease-in-out 2}
+.daruma.wobble img{animation:dWob .6s ease-in-out 2;transform-origin:50% 95%}
 @keyframes dIn{from{transform:translateY(-120%) scale(.7)}to{transform:none}}
 @keyframes dOut{20%{transform:translateY(-8%)}to{transform:translateY(-140%) scale(.6);opacity:0}}
 @keyframes dWob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
-.daruma .pupil{transform-box:fill-box;transform-origin:center;transform:scale(0)}
 .brush{position:absolute;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 50%}
 .brush svg{width:100%;height:100%;display:block;overflow:visible}
 .cookie{position:absolute;left:0;top:0;z-index:7;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
-.cookie svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 100%;animation:cSing .42s ease-in-out infinite alternate}
+.cookie img{transform-origin:50% 100%;animation:cSing .42s ease-in-out infinite alternate}
 .cookie.in{animation:ckIn .6s cubic-bezier(.3,1.7,.5,1) both}
 .cookie.out{animation:ckOut .5s ease-in forwards}
 @keyframes cSing{from{transform:rotate(-5deg) scale(1,1)}to{transform:rotate(5deg) scale(1.03,.97)}}
@@ -199,7 +200,7 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .lyric{position:absolute;z-index:9;pointer-events:none;transform:translate(-50%,-100%);font-weight:900;color:#7a3b12;background:#fff8ec;border:4px solid #f2b35b;border-radius:22px;padding:.2em .7em;white-space:nowrap;animation:yoshi 1.9s ease-out forwards}
 .icecream{position:absolute;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}
 .icecream svg{width:100%;height:100%;display:block;overflow:visible}
-.icecream .cream{transform-origin:50% 52.4%;transition:transform .4s}
+.icecream .cream{transform-origin:50% 52.6%;transition:transform .4s}
 .icecream.in{animation:icIn .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes icIn{from{transform:translateY(-140%) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .tongue{position:absolute;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 0;opacity:0}
@@ -207,8 +208,8 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .tongue.lick{animation:lick .6s ease-in-out infinite}
 @keyframes lick{0%,100%{opacity:0;transform:scale(.2) rotate(0)}30%,60%{opacity:1;transform:scale(1) rotate(-10deg)}}
 .kuji{position:absolute;left:0;top:0;z-index:7;pointer-events:none;transform-origin:50% 80%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.25))}
-.kuji svg{width:100%;height:100%;display:block;overflow:visible}
-.kuji.shake svg{animation:kShake .16s ease-in-out infinite alternate}
+.kuji img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.kuji.shake{animation:kShake .16s ease-in-out infinite alternate}
 .kuji .stick{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes kShake{from{transform:rotate(-14deg) translateY(-3%)}to{transform:rotate(14deg) translateY(3%)}}
 .slip{position:absolute;left:50%;z-index:10;pointer-events:none;transform:translate(-50%,-50%);text-align:center;font-weight:900;color:#3a1a0a;background:#fffdf5;border:5px solid #c8102e;border-radius:12px;padding:.3em .9em .45em;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:slipIn .5s cubic-bezier(.3,1.6,.5,1) both;min-width:5em}
@@ -235,6 +236,32 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes pstep{from{translate:0 0}to{translate:0 -18%}}
 .pal .ptag{position:absolute;left:50%;top:100%;translate:-50% 2px;font-size:var(--tag,14px);font-weight:800;color:#fff;background:rgba(30,15,5,.6);border-radius:6px;padding:0 5px;white-space:nowrap}
 .pal::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:10%;border-radius:50%;background:rgba(60,40,10,.2)}
+/* pals grow (Dec 31): 1 head only, 2 a body, 3 arms and legs, 4 a hat and a cape, 5 wings and flying */
+.pal .ptorso,.pal .parm,.pal .phat,.pal .pcape,.pal .pwing{position:absolute;display:none}
+.pal[data-st="1"] .pbody{bottom:6%}.pal[data-st="1"] .pfoot{display:none}
+.pal:not([data-st="1"]) .pbody{left:14%;right:14%;top:0;bottom:auto;height:50%;z-index:3}
+.pal .ptorso{left:24%;right:24%;top:43%;height:37%;border-radius:40% 40% 34% 34%;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2);z-index:2}
+.pal:not([data-st="1"]) .ptorso{display:block}
+.pal .pfoot{z-index:2}
+.pal[data-st="2"] .pfoot{width:20%;height:10%;bottom:9%}.pal[data-st="2"] .pfoot.l{left:28%}.pal[data-st="2"] .pfoot.r{right:28%}
+.pal:not([data-st="1"]):not([data-st="2"]) .pfoot{width:18%;height:16%;bottom:2%;border-radius:40% 40% 50% 50%}
+.pal:not([data-st="1"]):not([data-st="2"]) .pfoot.l{left:30%}.pal:not([data-st="1"]):not([data-st="2"]) .pfoot.r{right:30%}
+.pal .parm{top:50%;width:12%;height:24%;border-radius:999px;border:3px solid #fff;z-index:1;transform-origin:50% 10%}
+.pal .parm.l{left:15%;rotate:20deg}.pal .parm.r{right:15%;rotate:-20deg}
+.pal[data-st="3"] .parm,.pal[data-st="4"] .parm,.pal[data-st="5"] .parm{display:block}
+.pal.walk .parm.l{animation:parm .3s ease-in-out infinite alternate}.pal.walk .parm.r{animation:parm .3s ease-in-out infinite alternate-reverse}
+@keyframes parm{from{rotate:30deg}to{rotate:-10deg}}
+.pal .phat{left:50%;top:-12%;width:36%;height:20%;translate:-50% 0;z-index:4;background:linear-gradient(135deg,#ffd84d,#ff9f1c);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pal .pcape{left:20%;right:20%;top:44%;height:46%;border-radius:20% 20% 40% 40%;background:linear-gradient(#e8344e,#a50b25);z-index:0;transform-origin:50% 0;animation:pcape 1.2s ease-in-out infinite alternate}
+@keyframes pcape{to{transform:skewX(6deg) scaleY(1.05)}}
+.pal[data-st="4"] .phat,.pal[data-st="5"] .phat,.pal[data-st="4"] .pcape,.pal[data-st="5"] .pcape{display:block}
+.pal .pwing{top:30%;width:46%;height:42%;z-index:0;transform-origin:100% 60%;animation:pflap .35s ease-in-out infinite alternate}
+.pal .pwing svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.pal .pwing.l{left:-24%}.pal .pwing.r{right:-24%;transform-origin:0 60%;animation-name:pflapR}
+.pal .pwing.r svg{transform:scaleX(-1)}
+@keyframes pflap{from{rotate:18deg}to{rotate:-22deg}}@keyframes pflapR{from{rotate:-18deg}to{rotate:22deg}}
+.pal[data-st="5"] .pwing{display:block}.pal[data-st="5"]::before{display:none}
+.pgrow{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#fff;white-space:nowrap;transform:translate(-50%,-100%);background:linear-gradient(135deg,#7b61ff,#ff7a9a);border:3px solid #fff;border-radius:16px;padding:.15em .6em;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:yoshi 2.2s ease-out forwards}
 .heart{position:absolute;z-index:4;pointer-events:none;font-size:22px;animation:rise 1.6s ease-out forwards}
 @keyframes rise{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-120px) scale(1.2)}}
 /* panel */
@@ -1616,9 +1643,10 @@ async function pump(){
 setInterval(pump, 1000);
 
 // ---------- viewers and presence ----------
-// TikTok sends no leave event, so a viewer counts as gone after IDLE seconds with no activity.
+// TikTok sends no leave event, so a viewer counts as gone after IDLE seconds with no activity (comment, tap, gift, join).
+// ?leave=180 (the default, Dec 31: the icons of people who left went away too slowly at 600) — ?idle= still works
 const MAX_HERE = Math.max(1, parseInt(Q.get('max') || '30', 10) || 30);
-const IDLE = Math.max(5, parseFloat(Q.get('idle') || '600') || 600);
+const IDLE = Math.max(5, parseFloat(Q.get('leave') || Q.get('idle') || '180') || 180);
 const hereList = () => [...viewers.values()].filter(v=>v.here);
 function viewer(id, name, avatar){
   id = String(id || 'anon'); let v = viewers.get(id);
@@ -1807,24 +1835,14 @@ function updateRose(dt){
 const GG = String(Q.get('gg') || 'gg').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 const isGG = d => { if (!d || GG.includes('0')) return false; const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase(); return GG.some(k => n === k || (id && id === k)); };
 let gramps = null;
-const GRAMPS_SVG = '<svg viewBox="0 0 60 110" aria-hidden="true">'
-  + '<path d="M22 72h7v32h-7zM31 72h7v32h-7z" fill="#6b6f7a"/><path d="M19 104h11v5H17c0-3 1-5 2-5zM31 104h11c1 0 2 2 2 5H31z" fill="#3b2a20"/>'
-  + '<path d="M18 34c2-4 8-6 12-6s10 2 12 6l3 40H15z" fill="#c9a77c"/><path d="M30 30v44" stroke="#a8875e" stroke-width="1.4"/><circle cx="30" cy="44" r="1.3" fill="#7a5a36"/><circle cx="30" cy="54" r="1.3" fill="#7a5a36"/><circle cx="30" cy="64" r="1.3" fill="#7a5a36"/>'
-  + '<path d="M26 29l4 7 4-7" fill="#f2efe8"/>'
-  + '<path d="M40 38c4 10 5 20 4 30" stroke="#c9a77c" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="44" cy="69" r="3.6" fill="#f1c9a5"/>'
-  + '<rect x="26" y="25" width="8" height="6" rx="2" fill="#efc29c"/>'
-  + '<circle cx="30" cy="17" r="11" fill="#f6d2b0"/><path d="M19.5 17c-2-1-2-6 1-8 0 3 1 5 2 6zM40.5 17c2-1 2-6-1-8 0 3-1 5-2 6z" fill="#f4f4f2"/><path d="M21 10c1-3 4-4 6-4" stroke="#f4f4f2" stroke-width="2" fill="none" stroke-linecap="round"/>'
-  + '<path d="M22.5 15.5c1.5-1 3-1 4.5 0M33 15.5c1.5-1 3-1 4.5 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
-  + '<path d="M23 18.5q2 -2 4 0M33 18.5q2 -2 4 0" stroke="#5a3a28" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
-  + '<path d="M25 23q5 3 10 0q-1 3-5 3t-5-3z" fill="#f4f4f2"/><path d="M27.5 24.5q2.5 1.5 5 0" stroke="#b5654f" stroke-width="1" fill="none" stroke-linecap="round"/>'
-  + '<ellipse cx="22" cy="21" rx="2" ry="1.2" fill="#f3a9a0" opacity=".6"/><ellipse cx="38" cy="21" rx="2" ry="1.2" fill="#f3a9a0" opacity=".6"/><ellipse cx="19" cy="18" rx="1.5" ry="2.4" fill="#efc29c"/><ellipse cx="41" cy="18" rx="1.5" ry="2.4" fill="#efc29c"/>'
-  + '<g class="arm"><path d="M22 37C12 42 2 50 -8 56" stroke="#c9a77c" stroke-width="7.5" stroke-linecap="round" fill="none"/><ellipse cx="-9" cy="57" rx="4.6" ry="3.6" fill="#f1c9a5"/></g>'
-  + '</svg>';
+const GRAMPS_SVG = '<div class="gin"><img src="fx/gramps_body.webp" alt=""><img class="arm" src="fx/gramps_arm.webp" alt=""></div>';   // rendered in 3D (fx/), faces left
+const GR = {aspect: 380 / 709, sx: 0.5716, sy: 0.3038, hx: 0.1506, hy: 0.4429};   // picture: width / height, shoulder and hand (0..1)
+const grampsH = s => s * DOG_RATIO * 0.95 / (1 - GR.hy);   // tall enough that his hand reaches あおちゃん's head
 function ggShow(v, n){
   n = Math.max(1, n | 0);
   if (gramps){ gramps.count += n; if (v) gramps.v = v; if (gramps.phase === 'pat') gramps.patUntil = Math.min(gramps.t + 6, gramps.patUntil + 1.2 * n); return; }
   wake(); setMode('idle', 1);
-  const s = size(), gh = s * DOG_RATIO * 1.9, gw = gh * 60 / 110;
+  const s = size(), gh = grampsH(s), gw = gh * GR.aspect;
   // stand beside あおちゃん's head; if there's no room on that side, あおちゃん turns round
   let side = face > 0 ? 1 : -1; const headX = pos.x + side * 0.224 * s;
   if (headX + side * gw * 1.3 > W() || headX + side * gw * 1.3 < 0){ side = -side; face = side; }
@@ -1836,9 +1854,9 @@ function ggShow(v, n){
 function updateGramps(dt){
   if (!gramps) return;
   const e = gramps; e.t += dt;
-  const s = size(), gh = s * DOG_RATIO * 1.9, gw = gh * 60 / 110, P = rpos || pos;
+  const s = size(), gh = grampsH(s), gw = gh * GR.aspect, P = rpos || pos;
   if (e.phase !== 'out'){ if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1); face = e.side; }
-  const headX = P.x + e.side * 0.224 * s, spot = headX + e.side * gw * 0.75;
+  const headX = P.x + e.side * 0.224 * s, spot = headX + e.side * (0.5 - GR.hx) * gw;
   if (e.phase === 'in'){
     const gap = spot - e.x; e.x += Math.sign(gap) * Math.min(Math.abs(gap), Math.max(gw * 0.4, Math.min(gw * 1.8, Math.abs(gap) * 2.5)) * dt);   // walks in, slowing as he gets there
     if (Math.abs(e.x - spot) < gw * 0.04 || e.t > 3){ e.x = spot; e.phase = 'pat'; e.patUntil = e.t + 2.8 + Math.min(3, (e.count - 1) * 1.2); e.el.classList.remove('walk'); e.el.classList.add('pat'); perkT = 2;
@@ -1868,9 +1886,7 @@ function updateGramps(dt){
 // 2027: a gift whose name has "2027" (?ny=… to change, ?ny=0 off): party crackers go off and あおちゃん shouts あけおめー！
 const NY = String(Q.get('ny') || '2027').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 let ny = null;
-const CRACKER_SVG = '<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 78L8 14h44z" fill="#ffd84d" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/>'
-  + '<path d="M13 28h34M18 44h24M23 60h14" stroke="#ff4f6d" stroke-width="5"/><path d="M16 36h28M21 52h18" stroke="#4fc3ff" stroke-width="3"/>'
-  + '<ellipse cx="30" cy="14" rx="22" ry="5" fill="#fff3b0" stroke="#e0a400" stroke-width="2"/><circle cx="24" cy="22" r="1.6" fill="#fff"/><circle cx="38" cy="34" r="1.4" fill="#fff"/></svg>';
+const CRACKER_SVG = '<img src="fx/cracker.webp" alt="" style="width:100%;height:100%;object-fit:contain;display:block">';   // rendered in 3D (fx/), opening at the top
 function confetti(x, y, ang, n){
   const COL = ['#ff4f6d', '#ffd84d', '#4fc3ff', '#7be36b', '#c99bff', '#ff9f43', '#fff'];
   const k = clamp(size() / 230, 0.8, 2.6);
@@ -1889,7 +1905,7 @@ function nyShow(v, n){
   if (ny){ ny.more = Math.min(3, ny.more + n); ny.count += n; if (v) ny.v = v; return; }
   const s = size(), cw = clamp(s * 0.55, 60, 300);
   const els = [-1, 1].map(side => { const el = document.createElement('div'); el.className = 'cracker'; el.innerHTML = CRACKER_SVG;
-    Object.assign(el.style, {width: cw + 'px', height: (cw * 80 / 60) + 'px', left: (side < 0 ? W() * 0.04 : W() * 0.96 - cw) + 'px', top: (H() * (tall() ? 0.7 : 0.6)) + 'px', transform: 'rotate(' + (side < 0 ? 28 : -28) + 'deg)'});
+    Object.assign(el.style, {width: cw + 'px', height: (cw * 532 / 320) + 'px', left: (side < 0 ? W() * 0.04 : W() * 0.96 - cw) + 'px', top: (H() * (tall() ? 0.7 : 0.6)) + 'px', transform: 'rotate(' + (side < 0 ? 28 : -28) + 'deg)'});
     host.append(el); return el; });
   ny = {els, t: 0, pops: 0, more: Math.min(3, n - 1), v: v || null, count: n};
   wake(); joy(4);
@@ -1917,15 +1933,9 @@ function updateNy(dt){
 // だるま: a gift whose name has one of these (?daruma=… to change, ?daruma=0 off): あおちゃん paints in the daruma's eye with a brush
 const DARUMA = String(Q.get('daruma') || 'daruma,だるま,ダルマ,達磨').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 let daruma = null;
-function darumaSvg(){
-  return '<svg viewBox="0 0 100 110" aria-hidden="true">'
-    + '<path d="M50 4C22 4 6 28 6 60c0 30 18 48 44 48s44-18 44-48C94 28 78 4 50 4z" fill="#d7262e" stroke="#9c1219" stroke-width="2.5"/>'
-    + '<path d="M50 14c-18 0-30 12-30 30 0 16 13 28 30 28s30-12 30-28c0-18-12-30-30-30z" fill="#fbe7d0" stroke="#9c1219" stroke-width="1.6"/>'
-    + '<path d="M22 32c4-8 10-10 16-8M78 32c-4-8-10-10-16-8" stroke="#1d1d1d" stroke-width="4.2" fill="none" stroke-linecap="round"/>'
-    + '<circle cx="38" cy="42" r="9" fill="#fff" stroke="#1d1d1d" stroke-width="2"/><circle cx="62" cy="42" r="9" fill="#fff" stroke="#1d1d1d" stroke-width="2"/>'
-    + '<circle class="pupil p0" cx="38" cy="42" r="6.2" fill="#111"/><circle class="pupil p1" cx="62" cy="42" r="6.2" fill="#111"/>'
-    + '<path d="M30 60c6 5 12 4 20-1 8 5 14 6 20 1" stroke="#1d1d1d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 52q6 3 12 0" stroke="#1d1d1d" stroke-width="2" fill="none" stroke-linecap="round"/>'
-    + '<path d="M26 86c8 6 40 6 48 0" stroke="#f2c14e" stroke-width="3" fill="none"/><text x="50" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#f7d36b" font-family="serif">福</text></svg>';
+function darumaSvg(eye){
+  // rendered in 3D (fx/): blank eyes, and the same daruma with one eye painted, faded in while the brush works
+  return '<img class="db" src="fx/daruma_blank.webp" alt=""><img class="dp" src="fx/daruma_' + (eye ? 'right' : 'left') + '.webp" alt="" style="opacity:0">';
 }
 const BRUSH_SVG = '<svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="5" width="70" height="6" rx="3" fill="#b5793b"/><rect x="66" y="4" width="8" height="8" rx="1.5" fill="#444"/><path d="M73 3c12 0 24 3 27 5-3 2-15 5-27 5z" fill="#1d1d1d"/></svg>';
 function darumaShow(v, n){
@@ -1936,7 +1946,7 @@ function darumaShow(v, n){
   let f = face > 0 ? 1 : -1;
   const reach = x => x + f * (0.33 * s + dw * 0.7);
   if (reach(pos.x) > W() - 4 || reach(pos.x) < 4){ f = -f; face = f; }   // no room on that side: turn round
-  const el = document.createElement('div'); el.className = 'daruma in'; el.innerHTML = darumaSvg(); host.append(el);
+  const el = document.createElement('div'); el.className = 'daruma in'; el.innerHTML = darumaSvg(f > 0 ? 0 : 1); host.append(el);
   const br = document.createElement('div'); br.className = 'brush'; br.innerHTML = BRUSH_SVG; br.style.opacity = '0'; host.append(br);
   daruma = {el, br, t: 0, f, v: v || null, count: n, dw, eye: f > 0 ? 0 : 1, painted: false, said: false};
   bigThanks(v ? honor(v) + 'から' : '', '🎎だるま🎎', n, '', 2.6);
@@ -1944,24 +1954,24 @@ function darumaShow(v, n){
 function updateDaruma(dt){
   if (!daruma) return;
   const e = daruma; e.t += dt;
-  const s = size(), dw = e.dw, dh = dw * 1.1, P = rpos || pos, f = e.f;
+  const s = size(), dw = e.dw, dh = dw * 524 / 482, P = rpos || pos, f = e.f;
   if (e.t < 4.4){ if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1); face = f; }
   // the daruma stands on the floor in front of あおちゃん, the eye to paint just ahead of the mouth
   const mx = P.x + f * 0.33 * s, my = P.y - s * DOG_RATIO * 0.5 - jumpY;
-  const ex0 = (e.eye ? 62 : 38) / 100;
+  const ex0 = e.eye ? 0.62 : 0.38;   // the eyes in the rendered picture
   const left = mx + f * s * 0.2 - ex0 * dw, top = P.y - dh;
   e.el.style.left = left.toFixed(1) + 'px'; e.el.style.top = top.toFixed(1) + 'px'; e.el.style.width = dw + 'px'; e.el.style.height = dh + 'px';
-  const ex = left + ex0 * dw, ey = top + dh * 42 / 110;
+  const ex = left + ex0 * dw, ey = top + dh * 0.36;
   // the brush, held in the mouth, its tip on the eye; it dabs while painting
   if (e.t > 0.8 && e.t < 4.2){
     const dab = e.t > 1.4 && e.t < 2.6 ? Math.sin(e.t * 18) * s * 0.02 : 0;
     const dx = ex - mx, dy = ey - my + dab, len = Math.max(20, Math.hypot(dx, dy) + s * 0.06), a = Math.atan2(dy, dx);
     Object.assign(e.br.style, {opacity: '1', width: len + 'px', height: Math.max(8, s * 0.06) + 'px', transform: `translate3d(${(mx - s * 0.08 * Math.cos(a)).toFixed(1)}px, ${(my - Math.max(8, s * 0.06) / 2).toFixed(1)}px, 0) rotate(${a.toFixed(3)}rad)`});
   } else e.br.style.opacity = '0';
-  if (e.t > 1.4 && e.t < 2.6){ munchT = 0.3; const p = clamp((e.t - 1.4) / 1.1, 0, 1); const pu = e.el.querySelector('.p' + e.eye); if (pu) pu.style.transform = 'scale(' + p.toFixed(3) + ')';
+  if (e.t > 1.4 && e.t < 2.6){ munchT = 0.3; const p = clamp((e.t - 1.4) / 1.1, 0, 1); const pu = e.el.querySelector('.dp'); if (pu) pu.style.opacity = p.toFixed(3);
     if (!e.nuri){ e.nuri = true; mogu(ex, ey - dw * 0.25, 'ぬりぬり…'); } }
   if (e.t >= 2.6 && !e.painted){
-    e.painted = true; const pu = e.el.querySelector('.p' + e.eye); if (pu) pu.style.transform = 'scale(1)';
+    e.painted = true; const pu = e.el.querySelector('.dp'); if (pu) pu.style.opacity = '1';
     e.el.classList.remove('in'); e.el.classList.add('wobble'); hearts(10, true); jump(1); joy(4);
     gao(ex, ey - dw * 0.55, true, '開眼！');
     bigThanks('', '願いがかないますように！', 1, 'ny', 3.6);
@@ -1977,21 +1987,13 @@ function updateDaruma(dt){
 // キャロルクッキー: a gift whose name has one of these (?carol=… to change, ?carol=0 off): a gingerbread cookie in a Santa hat pops up and sings
 const CAROL = String(Q.get('carol') || 'carol,キャロル,クッキー,cookie,gingerbread,ジンジャー').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 let carol = null;
-const COOKIE_SVG = '<svg viewBox="0 0 100 120" aria-hidden="true">'
-  + '<path d="M50 30c-14 0-22 8-22 20 0 5 1 8 3 11-9 1-21 2-23 9-2 6 4 10 12 8l13-3c-2 9-6 19-8 28-2 7 2 12 8 12 5 0 8-3 10-9l7-17 7 17c2 6 5 9 10 9 6 0 10-5 8-12-2-9-6-19-8-28l13 3c8 2 14-2 12-8-2-7-14-8-23-9 2-3 3-6 3-11 0-12-8-20-22-20z" fill="#c77a3a" stroke="#8f4f1f" stroke-width="2"/>'
-  + '<path d="M16 70c3 1 6 0 8-1M84 70c-3 1-6 0-8-1M34 104c3 2 7 2 9 0M66 104c-3 2-7 2-9 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="3 2.5"/>'
-  + '<circle cx="42" cy="46" r="3" fill="#2a160a"/><circle cx="58" cy="46" r="3" fill="#2a160a"/><circle cx="43" cy="45" r="1" fill="#fff"/><circle cx="59" cy="45" r="1" fill="#fff"/>'
-  + '<ellipse cx="36" cy="53" rx="4" ry="2.4" fill="#f08c7a" opacity=".7"/><ellipse cx="64" cy="53" rx="4" ry="2.4" fill="#f08c7a" opacity=".7"/>'
-  + '<ellipse cx="50" cy="56" rx="5" ry="4.2" fill="#5a1d10"/><ellipse cx="50" cy="58" rx="3" ry="1.6" fill="#ff8a8a"/>'
-  + '<circle cx="50" cy="72" r="2.8" fill="#3fa9f5"/><circle cx="50" cy="82" r="2.8" fill="#7be36b"/><path d="M38 66c4 3 20 3 24 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'
-  + '<path d="M24 36c2-14 16-24 30-22 8 1 15 6 18 12l6 10c3 5 0 8-3 6l-6-4" fill="#e8202e" stroke="#a5111b" stroke-width="1.6"/><circle cx="76" cy="40" r="5" fill="#fff"/><path d="M22 36c8-5 28-6 40-1l2 6c-12-4-30-4-42 1z" fill="#fff"/>'
-  + '<g transform="rotate(-25 82 62)"><rect x="79" y="62" width="5" height="16" rx="2" fill="#555"/><circle cx="81.5" cy="60" r="6" fill="#c0c6cc" stroke="#7d858d" stroke-width="1.4"/><path d="M77 58h9M77 61h9" stroke="#7d858d" stroke-width=".9"/></g></svg>';
+const COOKIE_SVG = '<img src="fx/cookie.webp" alt="" style="width:100%;height:100%;object-fit:contain;display:block">';   // rendered in 3D (fx/)
 const CAROL_SONG = [['ジンジャー クッキー ららら♪', 'ことしも ありがと ららら♪', 'みんなに しあわせ とどけるよ♪'], ['くるくる クッキー ルルル♪', 'あおちゃんと いっしょに ルルル♪', 'メリー メリー たのしい よる♪']];
 function carolShow(v, n){
   n = Math.max(1, n | 0);
   if (carol){ carol.count += n; if (v) carol.v = v; carol.until = Math.min(carol.t + 8, carol.until + 1.5 * n); return; }
   wake(); setMode('dance', 7);
-  const s = size(), ch = clamp(s * DOG_RATIO * 1.5, 90, 520), cw = ch * 100 / 120;
+  const s = size(), ch = clamp(s * DOG_RATIO * 1.5, 90, 520), cw = ch * 412 / 654;
   const x = pos.x < W() / 2 ? clamp(pos.x + s * 1.1, cw, W() - cw * 0.6) : clamp(pos.x - s * 1.1, cw * 0.6, W() - cw);
   const el = document.createElement('div'); el.className = 'cookie in'; el.innerHTML = COOKIE_SVG; host.append(el);
   carol = {el, t: 0, x, ch, cw, v: v || null, count: n, song: rnd(CAROL_SONG), line: 0, noteT: 0, until: 6.2};
@@ -2051,7 +2053,7 @@ function updateIce(dt){
   let base, tip, ch;
   if (clip){ const b = downPoint(0.9, 0.98), m = downPoint(0.94, 0.755); base = b; tip = m; ch = Math.max(30, (b.y - m.y) * 1.15); }   // cone stands between the front paws, cream just under the mouth
   else { const m = mouth(), f = face > 0 ? 1 : -1; tip = {x: m.x + f * s * 0.04, y: m.y + s * 0.06}; base = {x: m.x + f * s * 0.06, y: (rpos || pos).y}; ch = Math.max(30, (base.y - tip.y) * 1.5); }
-  const cw = ch * 149 / 311;
+  const cw = ch * 435 / 924;
   if (e.t >= 1.3 && !e.shown){ e.shown = true; e.el.style.opacity = '1'; e.el.classList.add('in'); hearts(4, true); }
   e.el.style.width = cw + 'px'; e.el.style.height = ch + 'px';
   e.el.style.left = (base.x - cw / 2) + 'px'; e.el.style.top = (base.y - ch) + 'px';
@@ -2088,12 +2090,7 @@ const FORTUNES = [
 ];
 function drawFortune(){ let r = Math.random() * FORTUNES.reduce((a, f) => a + f.w, 0); for (const f of FORTUNES){ if ((r -= f.w) < 0) return f; } return FORTUNES[0]; }
 let kuji = null;
-const KUJI_SVG = '<svg viewBox="0 0 60 100" aria-hidden="true">'
-  + '<g class="stick"><rect x="27" y="2" width="6" height="40" rx="2" fill="#e8c98a" stroke="#a9853f" stroke-width="1.2"/><text x="30" y="16" text-anchor="middle" font-size="7" font-weight="900" fill="#c8102e" font-family="serif">吉</text></g>'
-  + '<path d="M14 22h32l8 10v58l-8 8H14l-8-8V32z" fill="#c8102e" stroke="#8a0a1f" stroke-width="2" stroke-linejoin="round"/>'
-  + '<path d="M14 22h32l8 10H6z" fill="#e8343e"/><rect x="18" y="38" width="24" height="48" rx="3" fill="#fff6e0"/>'
-  + '<text x="30" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#1d1d1d" font-family="serif">おみ</text><text x="30" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#1d1d1d" font-family="serif">くじ</text>'
-  + '<circle cx="30" cy="26" r="2.6" fill="#3a1a0a"/></svg>';
+const KUJI_SVG = '<img class="stick" src="fx/kuji_stick.webp" alt=""><img src="fx/kuji_box.webp" alt="">';   // rendered in 3D (fx/)
 function kujiShow(v, n){
   n = Math.max(1, n | 0);
   if (kuji){ kuji.more = Math.min(2, kuji.more + n); kuji.count += n; return; }   // more during a draw: another draw after (at most 2 more)
@@ -2105,13 +2102,13 @@ function kujiShow(v, n){
 function updateKuji(dt){
   if (!kuji) return;
   const e = kuji; e.t += dt;
-  const s = size(), P = rpos || pos, f = face > 0 ? 1 : -1, kw = clamp(s * 0.36, 40, 220), kh = kw * 100 / 60;
+  const s = size(), P = rpos || pos, f = face > 0 ? 1 : -1, kw = clamp(s * 0.3, 36, 200), kh = kw * 653 / 311;
   if (e.t < 6.2 && (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4)) setMode('idle', 1);
   const m = mouth();
   e.el.style.width = kw + 'px'; e.el.style.height = kh + 'px';
   e.el.style.left = (m.x + f * kw * 0.25 - kw / 2) + 'px'; e.el.style.top = (P.y - kh * 0.98 - jumpY) + 'px';
   if (e.phase === 0 && e.t >= 0.5){ e.phase = 1; e.el.classList.add('shake'); shakeT = 1.2; mogu(m.x, m.y - s * 0.5, 'ガラガラ…'); }
-  if (e.phase === 1 && e.t >= 2.1){ e.phase = 2; e.el.classList.remove('shake'); const st = e.el.querySelector('.stick'); if (st) st.style.transform = 'translateY(-28%)'; jump(1); }
+  if (e.phase === 1 && e.t >= 2.1){ e.phase = 2; e.el.classList.remove('shake'); const st = e.el.querySelector('.stick'); if (st) st.style.transform = 'translateY(-22%)'; jump(1); }
   if (e.phase === 2 && e.t >= 2.7){
     e.phase = 3; e.fortune = drawFortune(); const F = e.fortune;
     const sl = document.createElement('div'); sl.className = 'slip' + (F.k === '大吉' ? ' big' : '');
@@ -2269,6 +2266,24 @@ const pals = new Map();   // viewer id -> pal
 let palSync = 0, gameT = 8 + Math.random() * 6, game = null;
 const PAL_COLORS = ['#ff9db5', '#8fd3ff', '#ffd36b', '#a8e6a1', '#c9a7ff', '#ffb38a'];
 function palSize(){ return clamp(size() * 0.28, 34, 120); }
+// how far a pal has grown: taps 1 point, comments 10, gift coins 30 each (?pgrow=50,200,600,1500 to change the steps)
+const PAL_STEPS = String(Q.get('pgrow') || '50,200,600,1500').split(',').map(Number).filter(x => x > 0).slice(0, 4);
+while (PAL_STEPS.length < 4) PAL_STEPS.push((PAL_STEPS[PAL_STEPS.length - 1] || 50) * 3);
+const palPoints = v => (v.taps || 0) + (v.cm || 0) * 10 + (v.coins || 0) * 30;
+const palStage = v => 1 + PAL_STEPS.filter(x => palPoints(v) >= x).length;
+const PAL_GROW_NAME = ['', '', '体がついた', '手足が生えた', '帽子とマントをつけた', '羽が生えて飛べるようになった'];
+const WING_SVG = '<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M38 20C30 6 16 0 2 4c6 3 9 6 10 9-6-1-10 0-12 3 6 1 10 3 12 6-5 0-8 2-9 5 8 1 18 0 26-4 5-2 8-3 9-3z" fill="#fff" stroke="#c9d6e8" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 13c6 1 12 3 18 6M12 22c6 0 12 0 18-1" stroke="#d6e1f0" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
+function palGrowCheck(v){
+  const p = pals.get(v.id); if (!p || p.gone) return;
+  const st = palStage(v), was = Number(p.el.dataset.st) || 1;
+  if (st === was) return;
+  p.el.dataset.st = String(st);
+  if (st < was) return;   // after a reset
+  palHop(p, 3); for (let i = 0; i < 3; i++) palHeart(p, rnd(['✨', '★', '♥']));
+  const t = document.createElement('div'); t.className = 'pgrow'; t.textContent = v.name + 'さんが成長した！' + (PAL_GROW_NAME[st] ? '（' + PAL_GROW_NAME[st] + '）' : '');
+  t.style.fontSize = Math.round(clamp(palSize() * 0.3, 14, 34)) + 'px'; t.style.left = clamp(p.x, 120, W() - 120) + 'px'; t.style.top = (p.y - palSize() * 1.9) + 'px';
+  host.append(t); setTimeout(()=>t.remove(), 2250);
+}
 function makePal(v){
   const el = document.createElement('div'); el.className = 'pal';
   const body = document.createElement('div'); body.className = 'pbody';
@@ -2276,7 +2291,11 @@ function makePal(v){
   if (v.avatar){ const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = v.avatar; im.onerror = () => { im.remove(); body.textContent = String(v.name || '?').slice(0, 1); }; body.append(im); }
   else body.textContent = String(v.name || '?').slice(0, 1);
   const tag = document.createElement('div'); tag.className = 'ptag'; tag.textContent = String(v.name || '').slice(0, 10);
-  el.append(Object.assign(document.createElement('i'), {className: 'pfoot l'}), Object.assign(document.createElement('i'), {className: 'pfoot r'}), body, tag);
+  const col = body.style.background, part = c => { const x = document.createElement('i'); x.className = c; x.style.background = col; return x; };
+  const wing = side => { const w = document.createElement('i'); w.className = 'pwing ' + side; w.innerHTML = WING_SVG; return w; };
+  const cape = document.createElement('i'); cape.className = 'pcape'; const hat = document.createElement('i'); hat.className = 'phat';
+  el.append(wing('l'), wing('r'), cape, part('parm l'), part('parm r'), Object.assign(document.createElement('i'), {className: 'pfoot l'}), Object.assign(document.createElement('i'), {className: 'pfoot r'}), part('ptorso'), body, hat, tag);
+  el.dataset.st = String(palStage(v));
   host.append(el);
   const fromLeft = Math.random() < 0.5;
   const p = {v, el, x: fromLeft ? -40 : W() + 40, y: floorTop() + Math.random() * (floorBot() - floorTop()), tx: 0, ty: 0, hop: 0, hopV: 0, ph: Math.random() * 6, face: fromLeft ? 1 : -1, act: 'wander', actT: 0, gone: false, spd: 1};
@@ -2359,9 +2378,12 @@ function updatePals(dt){
     // little hops as they go, a bigger hop when poked
     p.hopV -= 1400 * dt; p.hop = Math.max(0, p.hop + p.hopV * dt); if (p.hop === 0){ p.hopV = 0; if (moving && Math.random() < dt * 2.2) p.hopV = 150; }
     if (p.gone && (p.x < -60 || p.x > W() + 60)){ p.el.remove(); pals.delete(id); continue; }
-    const sq = p.hop === 0 && p.hopV === 0 && moving ? 1 + Math.sin(p.ph * 14) * 0.05 : 1;
-    p.el.style.width = ps + 'px'; p.el.style.height = ps + 'px'; p.el.style.setProperty('--tag', Math.round(clamp(ps * 0.24, 12, 28)) + 'px');
-    p.el.style.transform = `translate(${(p.x - ps / 2).toFixed(1)}px, ${(p.y - ps - p.hop).toFixed(1)}px) scaleY(${sq.toFixed(3)})`;
+    const st = Number(p.el.dataset.st) || 1, k = st >= 5 ? 1.22 : st >= 4 ? 1.12 : 1, pw = ps * k, ph = pw * (st >= 2 ? 1.45 : 1);
+    // the last stage flies: it floats above the ground, below the ranking and the comments
+    const fly = st >= 5 && !p.gone, lift = fly ? clamp(ps * 1.6 + Math.sin(p.ph * 2.2) * ps * 0.2, 0, Math.max(0, p.y - ph - H() * (tall() ? 0.47 : 0.2))) : 0;
+    const sq = !fly && p.hop === 0 && p.hopV === 0 && moving ? 1 + Math.sin(p.ph * 14) * 0.05 : 1;
+    p.el.style.width = pw + 'px'; p.el.style.height = ph + 'px'; p.el.style.setProperty('--tag', Math.round(clamp(ps * 0.24, 12, 28)) + 'px');
+    p.el.style.transform = `translate(${(p.x - pw / 2).toFixed(1)}px, ${(p.y - ph - p.hop - lift).toFixed(1)}px) scaleY(${sq.toFixed(3)})`;
     p.el.style.zIndex = String(5 + (p.y > pos.y ? 2 : 0));
     p.el.classList.toggle('walk', moving);
   }
@@ -2399,7 +2421,7 @@ const ACT = {
     palPoke(v, 'tap');
     v.taps += n; taps += n; if (Number.isFinite(d.totalLikeCount) && d.totalLikeCount > streamLikes) streamLikes = d.totalLikeCount;
     const nowT = performance.now(); if (nowT - lastTapFx > 450){ lastTapFx = nowT; jump(); hearts(Math.min(n, 6)); }   // a flood of taps: one hop and a few hearts at a time
-    levelCheck(v, before); pep(Math.min(0.15, n * 0.01)); joy(Math.min(1.2, 0.4 + n * 0.04));
+    levelCheck(v, before); palGrowCheck(v); pep(Math.min(0.15, n * 0.01)); joy(Math.min(1.2, 0.4 + n * 0.04));
     if (Date.now() - lastTapLine > 45000 && Math.random() < 0.3){ lastTapLine = Date.now(); enqueue({kind:'tap', v, pri:1}); }
   },
   gift(d){
@@ -2417,8 +2439,14 @@ const ACT = {
     if (om || ic || cr || dr || nyg || gg || df || dn || rs || fs){}   // お守り / ソフトクリーム / キャロルクッキー / だるま / 2027 / GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
     else if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g){ waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; waiting.n = 0; } else waiting.n = (waiting.n || 0) + gn; }   // one thank-you for a run of gifts
     else enqueue({kind:'gift', v, pri:6, coins:c, g, n: gn});
-    levelCheck(v, before);
+    levelCheck(v, before); palGrowCheck(v);
     ownerCheck(v);
+  },
+  roomuser(d){
+    // the source's list of people in the room: when it holds everyone (the count is no bigger than the list), whoever isn't in it has left
+    const ids = new Set((Array.isArray(d.ids) ? d.ids : []).map(String)), n = Math.floor(Number(d.count));
+    if (!Number.isFinite(n) || n < 0 || n > ids.size) return;
+    let ch = false; hereList().forEach(v => { if (!ids.has(v.id)){ v.here = false; ch = true; } }); if (ch) refresh();
   },
   join(d){
     const known = viewers.get(String(d.userId || 'anon')), was = known && known.here;
@@ -2430,7 +2458,7 @@ const ACT = {
   comment(d){
     const text = String(d.text ?? d.comment ?? '').slice(0, 80); if (!text) return;
     if (USER && String(d.userId || '').replace(/^@/, '').toLowerCase() === USER){ feed('ご主人「' + text + '」'); ACT.streamer({text}); return; }   // the streamer's own comment
-    const v = viewer(d.userId, d.nickname, d.avatar); feed(v.name + '「' + text + '」'); setTimeout(()=>palPoke(v, 'talk'), 600);
+    const v = viewer(d.userId, d.nickname, d.avatar); v.cm = (v.cm || 0) + 1; palGrowCheck(v); feed(v.name + '「' + text + '」'); setTimeout(()=>palPoke(v, 'talk'), 600);
     pep(0.04);
     if (curiousT <= 0 && !talking && Math.random() < 0.35){ curiousT = 1.4; tiltA = rnd([0.2, -0.17]); perkT = 1; }   // a head tilt, like a dog hearing its name
     if (isVip(v)) fawn(v, !!findCmd(text));   // a big supporter talks: あおちゃん rushes over, dances and wags
@@ -2473,7 +2501,7 @@ function handleEvent(d){
   if (t === 'reply'){ const f = pending.get(d.id); if (f){ pending.delete(d.id); f(d.error ? null : d.text); } return; }
   if (t === 'said'){ if (REMOTE){ speakAloud(String(d.text || '')); logLine(String(d.text || '')); } return; }
   if (REMOTE || !Object.prototype.hasOwnProperty.call(ACT, t)) return;
-  wake(); ACT[t](d); refresh();
+  if (t !== 'roomuser') wake(); ACT[t](d); refresh();
 }
 
 // ---------- growth + panels ----------
@@ -2497,7 +2525,7 @@ function drawPanels(){
   }).join('') : '<li>コメントしてね</li>';
   $('vtab').innerHTML = list.map(v=>{ const l = levelOf(affection(v)); return '<tr><td>' + (isOwner(v) ? '👑' : '') + esc(v.name) + '</td><td>' + (v.here ? '●' : '') + '</td><td>Lv' + (l+1) + ' ' + LEVELS[l].name + '</td><td>' + (isOwner(v) ? '絶対服従' : LEVELS[l].talk) + '</td><td class="n">' + num(v.coins) + '</td></tr>'; }).join('') || '<tr><td colspan="5">まだ誰もいません</td></tr>';
   if (Date.now() - saveT < 2000){ setTimeout(refresh, 2100); return; } saveT = Date.now();
-  try { if (keep) localStorage.setItem(STORE, JSON.stringify({taps, coins, viewers:[...viewers.values()].map(({id,name,taps,coins})=>({id,name,taps,coins}))})); } catch (e) {}
+  try { if (keep) localStorage.setItem(STORE, JSON.stringify({taps, coins, viewers:[...viewers.values()].map(({id,name,taps,coins,cm})=>({id,name,taps,coins,cm: cm || 0}))})); } catch (e) {}
 }
 
 // ---------- bridge connection ----------
@@ -2538,13 +2566,13 @@ obsShow();
 $('obsCopy').addEventListener('click', ()=>{ const u = obsUrl(); if (!u) return; const b = $('obsCopy'); const done = t => { b.textContent = t; setTimeout(()=>b.textContent = 'URL をコピー', 2000); };
   try { navigator.clipboard.writeText(u).then(()=>done('コピーしました'), ()=>done('上の URL を選んでコピーしてください')); } catch (e) { done('上の URL を選んでコピーしてください'); } });
 // ---------- export / import of the record ----------
-function exportText(){ return JSON.stringify({app: 'aochan', v: 1, user: USER, owner: ownerId, taps, coins, viewers: [...viewers.values()].map(({id, name, taps, coins}) => ({id, name, taps, coins}))}); }
+function exportText(){ return JSON.stringify({app: 'aochan', v: 1, user: USER, owner: ownerId, taps, coins, viewers: [...viewers.values()].map(({id, name, taps, coins, cm}) => ({id, name, taps, coins, cm: cm || 0}))}); }
 function importText(t){
   const o = JSON.parse(t);
   if (!o || o.app !== 'aochan' || !Array.isArray(o.viewers)) throw new Error('あおちゃんの記録ではありません');
   const n = x => Math.max(0, Math.floor(Number(x) || 0));
   viewers.clear();
-  for (const x of o.viewers.slice(0, 2000)){ const id = String(x && x.id || '').slice(0, 40); if (!id) continue; viewers.set(id, {id, name: String(x.name || id).slice(0, 24), taps: n(x.taps), coins: n(x.coins), lastReply: 0, here: false}); }
+  for (const x of o.viewers.slice(0, 2000)){ const id = String(x && x.id || '').slice(0, 40); if (!id) continue; viewers.set(id, {id, name: String(x.name || id).slice(0, 24), taps: n(x.taps), coins: n(x.coins), cm: n(x.cm), lastReply: 0, here: false}); }
   taps = n(o.taps); coins = n(o.coins);
   setOwnerId(o.owner && viewers.has(String(o.owner)) ? String(o.owner) : '');
   refresh(); return viewers.size;
@@ -2664,17 +2692,19 @@ let undoSnap = null; try { const u = JSON.parse(localStorage.getItem(UNDO_KEY) |
 const undoLeft = () => undoSnap ? Math.max(0, Math.ceil((UNDO_MS - (Date.now() - undoSnap.at)) / 1000)) : 0;
 function resetState(){ return {type: 'reset-state', user: USER, people: viewers.size, top: [...viewers.values()].sort((a,b)=>affection(b) - affection(a)).slice(0, 3).map(v => v.name), owner: ownerId ? ((viewers.get(ownerId) || {}).name || 'いる') : '', undo: undoLeft(), keep: !!keep}; }
 function resetNatsuki(withOwner){
-  undoSnap = {at: Date.now(), owner: ownerId, withOwner: !!withOwner, v: [...viewers.values()].map(v => [v.id, v.taps, v.coins])};
+  undoSnap = {at: Date.now(), owner: ownerId, withOwner: !!withOwner, v: [...viewers.values()].map(v => [v.id, v.taps, v.coins, v.cm || 0])};
   try { localStorage.setItem(UNDO_KEY, JSON.stringify(undoSnap)); } catch (e) {}
-  viewers.forEach(v => { v.taps = 0; v.coins = 0; });
+  viewers.forEach(v => { v.taps = 0; v.coins = 0; v.cm = 0; });
   if (withOwner) setOwnerId('');
+  pals.forEach(p => palGrowCheck(p.v));
   saveT = 0; refresh(); toast('なつき度リセット');
 }
 function undoNatsuki(){
   if (!undoLeft()) return false;
-  undoSnap.v.forEach(([id, t, c]) => { const v = viewers.get(id); if (v){ v.taps = t; v.coins = c; } });
+  undoSnap.v.forEach(([id, t, c, m]) => { const v = viewers.get(id); if (v){ v.taps = t; v.coins = c; v.cm = m || 0; } });
   if (undoSnap.withOwner && undoSnap.owner) setOwnerId(undoSnap.owner);
   undoSnap = null; try { localStorage.removeItem(UNDO_KEY); } catch (e) {}
+  pals.forEach(p => palGrowCheck(p.v));
   saveT = 0; refresh(); toast('なつき度を元に戻しました'); return true;
 }
 if (resetChan) resetChan.onmessage = ev => {

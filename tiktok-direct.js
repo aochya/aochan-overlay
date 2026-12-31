@@ -24,6 +24,11 @@
       const ended = st >= 2 || d.action === 'end' || d.battleEnd === true;
       return {type: 'battle', state: ended ? 'end' : kind === 'battle' ? 'start' : 'tick'};
     }
+    if (kind === 'roomuser'){   // viewer count and the list of top viewers
+      const list = Array.isArray(d.topViewers) ? d.topViewers : Array.isArray(d.ranksList) ? d.ranksList : [];
+      const ids = list.map(x => who((x && x.user) ? x.user : x || {}).userId).filter(Boolean).slice(0, 100);
+      return {type: 'roomuser', count: num(d.viewerCount ?? d.totalUser ?? d.total ?? -1), ids};
+    }
     const w = who(d); if (!w.userId) return null;
     if (kind === 'like') return {type: 'like', ...w, likeCount: Math.max(1, Math.floor(num(d.likeCount ?? d.count ?? 1)))};
     if (kind === 'gift'){
@@ -43,8 +48,8 @@
     if (kind === 'social'){ const t = String(d.displayType || d.label || ''); return /follow/i.test(t) ? {type: 'follow', ...w} : /share/i.test(t) ? {type: 'share', ...w} : null; }
     return null;
   }
-  const EULER_TYPES = {WebcastLinkMicBattle: 'battle', WebcastLinkMicArmies: 'armies', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastChatMessage: 'chat', WebcastMemberMessage: 'member', WebcastSocialMessage: 'social'};
-  const TF_TYPES = {linkMicBattle: 'battle', linkMicArmies: 'armies', gift: 'gift', like: 'like', chat: 'chat', member: 'member', follow: 'follow', share: 'share', social: 'social'};
+  const EULER_TYPES = {WebcastLinkMicBattle: 'battle', WebcastLinkMicArmies: 'armies', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastChatMessage: 'chat', WebcastMemberMessage: 'member', WebcastSocialMessage: 'social', WebcastRoomUserSeqMessage: 'roomuser'};
+  const TF_TYPES = {linkMicBattle: 'battle', linkMicArmies: 'armies', gift: 'gift', like: 'like', chat: 'chat', member: 'member', follow: 'follow', share: 'share', social: 'social', roomUser: 'roomuser'};
   const okUser = u => /^[a-z0-9._]{2,24}$/.test(u);
   const okKey = k => /^[A-Za-z0-9_\-.:=+/]{8,300}$/.test(k);
 
