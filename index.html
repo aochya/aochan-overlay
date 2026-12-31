@@ -173,6 +173,17 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .conf{position:absolute;z-index:9;pointer-events:none;border-radius:2px;animation:conf cubic-bezier(.15,.7,.4,1) forwards}
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
 .gthanks.ny{background:linear-gradient(135deg,#ff3b5c,#ffb703 50%,#ff3b5c);box-shadow:0 0 0 6px #ffd84d,0 0 50px rgba(255,200,60,.95);font-size:1.25em}
+.daruma{position:absolute;left:0;top:0;z-index:5;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));transform-origin:50% 100%}
+.daruma svg{width:100%;height:100%;display:block;overflow:visible}
+.daruma.in{animation:dIn .7s cubic-bezier(.3,1.6,.5,1) both}
+.daruma.out{animation:dOut .6s ease-in forwards}
+.daruma.wobble svg{animation:dWob .6s ease-in-out 2}
+@keyframes dIn{from{transform:translateY(-120%) scale(.7)}to{transform:none}}
+@keyframes dOut{20%{transform:translateY(-8%)}to{transform:translateY(-140%) scale(.6);opacity:0}}
+@keyframes dWob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.daruma .pupil{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.brush{position:absolute;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 50%}
+.brush svg{width:100%;height:100%;display:block;overflow:visible}
 .gao{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#ffdd55;white-space:nowrap;letter-spacing:.04em;-webkit-text-stroke:.06em #b3471b;paint-order:stroke;text-shadow:0 .08em 0 #7a2a0a,0 0 .3em rgba(255,150,40,.9);animation:gao 1.3s ease-out forwards}
 @keyframes gao{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}40%,52%,64%{translate:4px 0}46%,58%{translate:-4px 0}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
 @keyframes berry{to{transform:translateY(var(--fall)) rotate(var(--rot));opacity:.9}}
@@ -278,7 +289,7 @@ body.noboard #board{display:none}
         <button id="t1">+1タップ</button><button id="t10">+10タップ</button><button id="t100">+100タップ</button>
       </div>
       <div class="row">
-        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ggTest">GG</button><button id="nyTest">2027</button><button id="ownerReset" class="alt">飼い主をリセット</button>
+        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ggTest">GG</button><button id="nyTest">2027</button><button id="drTest">だるま</button><button id="ownerReset" class="alt">飼い主をリセット</button>
       </div>
       <div class="row">
         <button id="j1" class="alt">1人入室</button><button id="j5" class="alt">5人入室</button><button id="cm" class="alt">ランダムなコメント</button>
@@ -831,6 +842,7 @@ if (sayChan) sayChan.onmessage = ev => {
   else if (m.type === 'fish-test') fishShow(null, 1);
   else if (m.type === 'gg-test') ggShow(null, 1);
   else if (m.type === 'ny-test') nyShow(null, 1);
+  else if (m.type === 'daruma-test') darumaShow(null, 1);
   else if (m.type === 'thanks-test') giftCall({v: {name: 'テスト', coins: 0, taps: 0}, g: 'バラ', n: 5});
   if (m.type === 'say-ping') sayChan.postMessage({type: 'battle-state', on: battleOn});
 };
@@ -1086,7 +1098,7 @@ function tick(now){
   runFrame += dt;
   showPoseImage();
   placeBubble(s, jumpY);
-  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updatePals(dt);
+  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updateDaruma(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
 }
@@ -1322,7 +1334,7 @@ const T_OWNER = {
   cmd: ['かしこまりましたわん、{n}！', '{n}の言うとおりにするわん！', 'はい、{n}！すぐやるわん！']
 };
 // gift names as TikTok sends them (English) -> what あおちゃん says; anything else is said as it comes
-const GIFT_JA = {'rose':'バラ','rosa':'バラ','tiktok':'TikTok','finger heart':'指ハート','heart me':'ハートミー','hand hearts':'ハンドハート','heart':'ハート','love you':'ラブユー','i love you':'アイラブユー','gg':'GG','ice cream cone':'アイスクリーム','ice cream':'アイスクリーム','doughnut':'ドーナツ','donut':'ドーナツ','perfume':'香水','sunglasses':'サングラス','corgi':'コーギー','galaxy':'ギャラクシー','lion':'ライオン','universe':'ユニバース','tiktok universe':'ユニバース','choco strawberries':'いちごチョコ','hat and mustache':'帽子とおひげ','confetti':'紙ふぶき','paper crane':'おりづる','money gun':'マネーガン','swan':'白鳥','train':'電車','sports car':'スポーツカー','fireworks':'花火','cake':'ケーキ','coffee':'コーヒー','mic':'マイク','panda':'パンダ','teddy bear':'くまのぬいぐるみ','butterfly':'ちょうちょ','star':'お星さま','flower':'お花','sunflower':'ひまわり','mishka bear':'くまさん','cap':'帽子','hearts':'ハート','friendship necklace':'ネックレス','rainbow':'にじ','gamepad':'ゲームパッド','whale diving':'クジラ','dragon flame':'ドラゴン','interstellar':'インターステラー','falcon':'ハヤブサ','rocket':'ロケット','castle':'お城','crown':'王冠','kiss':'キス','lollipop':'ぺろぺろキャンディ','cupcake':'カップケーキ','tea':'お茶','pizza':'ピザ','gift box':'ギフトボックス','strawberry daifuku':'いちご大福','daifuku':'大福','mochi':'おもち','surprised fish':'びっくりした魚','shocked fish':'びっくりした魚'};
+const GIFT_JA = {'rose':'バラ','rosa':'バラ','tiktok':'TikTok','finger heart':'指ハート','heart me':'ハートミー','hand hearts':'ハンドハート','heart':'ハート','love you':'ラブユー','i love you':'アイラブユー','gg':'GG','ice cream cone':'アイスクリーム','ice cream':'アイスクリーム','doughnut':'ドーナツ','donut':'ドーナツ','perfume':'香水','sunglasses':'サングラス','corgi':'コーギー','galaxy':'ギャラクシー','lion':'ライオン','universe':'ユニバース','tiktok universe':'ユニバース','choco strawberries':'いちごチョコ','hat and mustache':'帽子とおひげ','confetti':'紙ふぶき','paper crane':'おりづる','money gun':'マネーガン','swan':'白鳥','train':'電車','sports car':'スポーツカー','fireworks':'花火','cake':'ケーキ','coffee':'コーヒー','mic':'マイク','panda':'パンダ','teddy bear':'くまのぬいぐるみ','butterfly':'ちょうちょ','star':'お星さま','flower':'お花','sunflower':'ひまわり','mishka bear':'くまさん','cap':'帽子','hearts':'ハート','friendship necklace':'ネックレス','rainbow':'にじ','gamepad':'ゲームパッド','whale diving':'クジラ','dragon flame':'ドラゴン','interstellar':'インターステラー','falcon':'ハヤブサ','rocket':'ロケット','castle':'お城','crown':'王冠','kiss':'キス','lollipop':'ぺろぺろキャンディ','cupcake':'カップケーキ','tea':'お茶','pizza':'ピザ','gift box':'ギフトボックス','strawberry daifuku':'いちご大福','daifuku':'大福','mochi':'おもち','daruma':'だるま','surprised fish':'びっくりした魚','shocked fish':'びっくりした魚'};
 function giftJa(name){
   const s = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20); if (!s) return '';
   return GIFT_JA[s.toLowerCase()] || s;
@@ -1637,7 +1649,7 @@ function bigThanks(who, what, n, cls, secs){
 function giftCall(item){
   const v = item.v, g = item.g || '';
   bigThanks(honor(v), (g ? g + ' ' : 'ギフト ') + 'ありがとう！', item.n || 1, '', 4.6);
-  if (!eat && !donut && !rose && !fish && !gramps && mode !== 'sleep') setMode('sit', 3.6);   // sits and faces the viewers to say it
+  if (!eat && !donut && !rose && !fish && !gramps && !daruma && mode !== 'sleep') setMode('sit', 3.6);   // sits and faces the viewers to say it
   hearts(8, true);
 }
 function berries(n){
@@ -1873,6 +1885,66 @@ function updateNy(dt){
     const n = e.count, who = e.v ? honor(e.v) : '';
     if (who){ setMode('sit', 4.5); enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: who + '、2027' + (n > 1 ? 'を' + n + 'こも' : '') + 'ありがとうわん！ことしもよろしくわん！'}); bigThanks(who, '2027 ありがとう！', n, '', 4.4); }
   }
+}
+// だるま: a gift whose name has one of these (?daruma=… to change, ?daruma=0 off): あおちゃん paints in the daruma's eye with a brush
+const DARUMA = String(Q.get('daruma') || 'daruma,だるま,ダルマ,達磨').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+let daruma = null;
+function darumaSvg(){
+  return '<svg viewBox="0 0 100 110" aria-hidden="true">'
+    + '<path d="M50 4C22 4 6 28 6 60c0 30 18 48 44 48s44-18 44-48C94 28 78 4 50 4z" fill="#d7262e" stroke="#9c1219" stroke-width="2.5"/>'
+    + '<path d="M50 14c-18 0-30 12-30 30 0 16 13 28 30 28s30-12 30-28c0-18-12-30-30-30z" fill="#fbe7d0" stroke="#9c1219" stroke-width="1.6"/>'
+    + '<path d="M22 32c4-8 10-10 16-8M78 32c-4-8-10-10-16-8" stroke="#1d1d1d" stroke-width="4.2" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="38" cy="42" r="9" fill="#fff" stroke="#1d1d1d" stroke-width="2"/><circle cx="62" cy="42" r="9" fill="#fff" stroke="#1d1d1d" stroke-width="2"/>'
+    + '<circle class="pupil p0" cx="38" cy="42" r="6.2" fill="#111"/><circle class="pupil p1" cx="62" cy="42" r="6.2" fill="#111"/>'
+    + '<path d="M30 60c6 5 12 4 20-1 8 5 14 6 20 1" stroke="#1d1d1d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 52q6 3 12 0" stroke="#1d1d1d" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M26 86c8 6 40 6 48 0" stroke="#f2c14e" stroke-width="3" fill="none"/><text x="50" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#f7d36b" font-family="serif">福</text></svg>';
+}
+const BRUSH_SVG = '<svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="5" width="70" height="6" rx="3" fill="#b5793b"/><rect x="66" y="4" width="8" height="8" rx="1.5" fill="#444"/><path d="M73 3c12 0 24 3 27 5-3 2-15 5-27 5z" fill="#1d1d1d"/></svg>';
+function darumaShow(v, n){
+  n = Math.max(1, n | 0);
+  if (daruma){ daruma.count += n; if (v) daruma.v = v; return; }
+  wake(); setMode('idle', 1);
+  const s = size(), dw = clamp(s * 0.8, 70, 480);
+  let f = face > 0 ? 1 : -1;
+  const reach = x => x + f * (0.33 * s + dw * 0.7);
+  if (reach(pos.x) > W() - 4 || reach(pos.x) < 4){ f = -f; face = f; }   // no room on that side: turn round
+  const el = document.createElement('div'); el.className = 'daruma in'; el.innerHTML = darumaSvg(); host.append(el);
+  const br = document.createElement('div'); br.className = 'brush'; br.innerHTML = BRUSH_SVG; br.style.opacity = '0'; host.append(br);
+  daruma = {el, br, t: 0, f, v: v || null, count: n, dw, eye: f > 0 ? 0 : 1, painted: false, said: false};
+  bigThanks(v ? honor(v) + 'から' : '', '🎎だるま🎎', n, '', 2.6);
+}
+function updateDaruma(dt){
+  if (!daruma) return;
+  const e = daruma; e.t += dt;
+  const s = size(), dw = e.dw, dh = dw * 1.1, P = rpos || pos, f = e.f;
+  if (e.t < 4.4){ if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1); face = f; }
+  // the daruma stands on the floor in front of あおちゃん, the eye to paint just ahead of the mouth
+  const mx = P.x + f * 0.33 * s, my = P.y - s * DOG_RATIO * 0.5 - jumpY;
+  const ex0 = (e.eye ? 62 : 38) / 100;
+  const left = mx + f * s * 0.2 - ex0 * dw, top = P.y - dh;
+  e.el.style.left = left.toFixed(1) + 'px'; e.el.style.top = top.toFixed(1) + 'px'; e.el.style.width = dw + 'px'; e.el.style.height = dh + 'px';
+  const ex = left + ex0 * dw, ey = top + dh * 42 / 110;
+  // the brush, held in the mouth, its tip on the eye; it dabs while painting
+  if (e.t > 0.8 && e.t < 4.2){
+    const dab = e.t > 1.4 && e.t < 2.6 ? Math.sin(e.t * 18) * s * 0.02 : 0;
+    const dx = ex - mx, dy = ey - my + dab, len = Math.max(20, Math.hypot(dx, dy) + s * 0.06), a = Math.atan2(dy, dx);
+    Object.assign(e.br.style, {opacity: '1', width: len + 'px', height: Math.max(8, s * 0.06) + 'px', transform: `translate3d(${(mx - s * 0.08 * Math.cos(a)).toFixed(1)}px, ${(my - Math.max(8, s * 0.06) / 2).toFixed(1)}px, 0) rotate(${a.toFixed(3)}rad)`});
+  } else e.br.style.opacity = '0';
+  if (e.t > 1.4 && e.t < 2.6){ munchT = 0.3; const p = clamp((e.t - 1.4) / 1.1, 0, 1); const pu = e.el.querySelector('.p' + e.eye); if (pu) pu.style.transform = 'scale(' + p.toFixed(3) + ')';
+    if (!e.nuri){ e.nuri = true; mogu(ex, ey - dw * 0.25, 'ぬりぬり…'); } }
+  if (e.t >= 2.6 && !e.painted){
+    e.painted = true; const pu = e.el.querySelector('.p' + e.eye); if (pu) pu.style.transform = 'scale(1)';
+    e.el.classList.remove('in'); e.el.classList.add('wobble'); hearts(10, true); jump(1); joy(4);
+    gao(ex, ey - dw * 0.55, true, '開眼！');
+    bigThanks('', '願いがかないますように！', 1, 'ny', 3.6);
+    enqueue({kind:'cmd', v: null, pri: 8, fixed: rnd(['目を入れたわん！みんなの願いがかないますように、わん！', 'かいがーん！ことしはいいことありますように、わん！'])});
+  }
+  if (e.t >= 4.4 && !e.said){
+    e.said = true; e.el.classList.remove('wobble'); e.el.classList.add('out');
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    if (who){ setMode('sit', 4.5); enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: who + '、だるま' + (n > 1 ? n + 'こ' : '') + 'ありがとうわん！願いがかないますように！'}); setTimeout(()=>bigThanks(who, 'だるま ありがとう！', n, '', 4.4), 500); }
+  }
+  if (e.t >= 5.1){ e.el.remove(); e.br.remove(); daruma = null; }
 }
 // びっくりした魚: a gift whose name has one of these (?fish=… to change, ?fish=0 off): a wide-eyed fish chases あおちゃん round the screen
 let fish = null;
@@ -2160,12 +2232,12 @@ const ACT = {
     v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
     const gj = giftJa(d.giftName), graw = String(d.giftName || '').slice(0, 20);
     feed(v.name + 'さんから ' + (graw ? graw + (gj && gj !== graw ? '（' + gj + '）' : '') + ' ' + num(c) + 'コイン' : num(c) + 'コインのギフト'));   // the gift's name shows, so it can be set as a treat
-    const nyg = giftIs(NY, d), gg = !nyg && isGG(d), df = !nyg && !gg && isDaifuku(d), dn = !nyg && !gg && !df && isDonut(d), rs = !nyg && !gg && !df && !dn && giftIs(ROSE, d), fs = !nyg && !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !nyg && !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
-    if (nyg) nyShow(v, gn); else if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
+    const dr = giftIs(DARUMA, d), nyg = !dr && giftIs(NY, d), gg = !dr && !nyg && isGG(d), df = !dr && !nyg && !gg && isDaifuku(d), dn = !dr && !nyg && !gg && !df && isDonut(d), rs = !dr && !nyg && !gg && !df && !dn && giftIs(ROSE, d), fs = !dr && !nyg && !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !dr && !nyg && !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
+    if (dr) darumaShow(v, gn); else if (nyg) nyShow(v, gn); else if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
     joy(clamp(1.5 + Math.log10(c + 1), 1.5, 5)); if (isVip(v)) fawn(v);
     const waiting = queue.find(q=>q.kind === 'gift' && q.v === v && !q.fixed);
     const g = giftJa(d.giftName);
-    if (nyg || gg || df || dn || rs || fs){}   // 2027 / GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
+    if (dr || nyg || gg || df || dn || rs || fs){}   // だるま / 2027 / GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
     else if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g){ waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; waiting.n = 0; } else waiting.n = (waiting.n || 0) + gn; }   // one thank-you for a run of gifts
     else enqueue({kind:'gift', v, pri:6, coins:c, g, n: gn});
     levelCheck(v, before);
@@ -2326,6 +2398,7 @@ $('ownerReset').addEventListener('click', ()=>act('owner_reset', {}));
 $('dfTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:10, giftName:'いちご大福'}); });
 $('dnTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:30, giftName:'Doughnut'}); });
 $('rsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'Rose'}); });
+$('drTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:10, giftName:'だるま'}); });
 $('nyTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:27, giftName:'2027'}); });
 $('ggTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'GG'}); });
 $('fsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'びっくりした魚'}); });
