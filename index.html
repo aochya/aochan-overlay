@@ -823,12 +823,8 @@ function stamp(text, who){   // a big label over あおちゃん: who asked, and
 // nothing happening for a while: あおちゃん calls out to newcomers, big (?invite=seconds of quiet, 0 = off)
 const INVITE = clamp(parseFloat(Q.get('invite') ?? '60') || 0, 0, 600);
 let lastInvite = -1e9;
-const INVITES = [
-  ['初見さん、{me}と遊んでほしいわん！', 'タップでなでなでしてね'],
-  ['初見さん、来てほしいわん！', 'コメントで「おすわり」って言ってみてわん'],
-  ['だれか{me}と遊んでわん！', 'コメントで「おいで」って呼んでわん'],
-  ['初見さん、大歓迎わん！', 'タップしてくれたらしっぽふっちゃうわん'],
-  ['{me}とお話ししようわん！', 'コメントで名前を呼んでわん']
+const INVITES = [   // Dec 31 (user): the call-out is only this now
+  ['いちご大福集めてるワン！', '']
 ];
 function inviteTick(now){
   if (!INVITE || talking || now - lastEvent < INVITE * 1000 || now - lastInvite < Math.max(INVITE * 2, 150) * 1000) return;
