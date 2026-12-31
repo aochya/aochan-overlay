@@ -73,6 +73,8 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 /* いちご大福: drawn here (not TikTok's gift picture); held at あおちゃん's mouth and eaten in bites */
 .daifuku{position:absolute;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(90,30,40,.25));will-change:transform}
 .daifuku svg{width:100%;height:100%;display:block;overflow:visible}
+.daifuku img,.rose img,.fish img,.icecream img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.daifuku .dfin{transform:scale(.9) translateY(3%)}
 .mogu{position:absolute;z-index:8;pointer-events:none;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #e0567a,0 0 8px rgba(224,86,122,.8);animation:mogu .9s ease-out forwards}
 @keyframes mogu{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 .crumb{position:absolute;z-index:6;pointer-events:none;font-size:18px;color:#ffd54a;animation:crumb .7s ease-out forwards}
@@ -139,9 +141,10 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .berry{position:absolute;top:-8%;z-index:9;pointer-events:none;animation:berry linear forwards}
 /* ドーナツ: colourful doughnuts ringed round あおちゃん's face like a lion's mane (drawn here) */
 .mane{position:absolute;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
-.mane svg{width:100%;height:100%;display:block;overflow:visible;animation:maneIn .7s cubic-bezier(.3,1.5,.5,1) both}
-.mane.roar svg{animation:maneRoar .9s ease-out}
-.mane.off svg{animation:maneOff .5s ease-in forwards}
+.mane .ring{position:relative;width:100%;height:100%;animation:maneIn .7s cubic-bezier(.3,1.5,.5,1) both}
+.mane.roar .ring{animation:maneRoar .9s ease-out}
+.mane.off .ring{animation:maneOff .5s ease-in forwards}
+.mane .ring img{position:absolute;width:27%;height:27%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 @keyframes maneIn{from{opacity:0;transform:scale(2.4) rotate(160deg)}to{opacity:1;transform:none}}
 @keyframes maneRoar{0%{transform:scale(1)}18%{transform:scale(1.22) rotate(-6deg)}36%{transform:scale(1.12) rotate(5deg)}60%{transform:scale(1.16) rotate(-3deg)}100%{transform:scale(1)}}
 @keyframes maneOff{to{opacity:0;transform:scale(1.8) rotate(-120deg)}}
@@ -151,8 +154,8 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes petal{to{transform:translate(var(--dx),var(--fall)) rotate(var(--rot));opacity:0}}
 .fish{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 .fish svg{width:100%;height:100%;display:block;overflow:visible}
-.fish .jaw{transform-origin:78px 52px;animation:chomp .32s ease-in-out infinite alternate}
-@keyframes chomp{to{transform:scaleY(.72)}}
+.fish img{animation:chomp .32s ease-in-out infinite alternate}
+@keyframes chomp{to{transform:scale(1.04,.95)}}
 .sweat{position:absolute;z-index:8;pointer-events:none;animation:sweat .8s ease-out forwards}
 @keyframes sweat{to{transform:translate(var(--dx),24px);opacity:0}}
 .gramps{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
@@ -196,7 +199,7 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .lyric{position:absolute;z-index:9;pointer-events:none;transform:translate(-50%,-100%);font-weight:900;color:#7a3b12;background:#fff8ec;border:4px solid #f2b35b;border-radius:22px;padding:.2em .7em;white-space:nowrap;animation:yoshi 1.9s ease-out forwards}
 .icecream{position:absolute;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}
 .icecream svg{width:100%;height:100%;display:block;overflow:visible}
-.icecream .cream{transform-box:view-box;transform-origin:30px 56px;transition:transform .4s}
+.icecream .cream{transform-origin:50% 52.4%;transition:transform .4s}
 .icecream.in{animation:icIn .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes icIn{from{transform:translateY(-140%) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .tongue{position:absolute;left:0;top:0;z-index:8;pointer-events:none;transform-origin:0 0;opacity:0}
@@ -1700,18 +1703,14 @@ const isDonut = d => { if (!d || DONUT.includes('0')) return false;
   return DONUT.some(k => (n && n.includes(k)) || (id && id === k)); };
 let donut = null, roarT = 0;
 function maneSvg(){
-  const ICE = ['#ff7fb0', '#ffd84d', '#7fe0c0', '#7fb8ff', '#c99bff', '#ffa45c'], SPR = ['#fff', '#ff4f6d', '#4fc3ff', '#ffe14d', '#7be36b'];
-  let g = '';
+  // 12 doughnuts rendered in 3D (fx/), round the face like a lion's mane
+  const C = ['pink', 'yellow', 'mint', 'blue', 'purple', 'choco'];
+  let h = '<div class="ring">';
   for (let i = 0; i < 12; i++){
-    const a = i / 12 * Math.PI * 2 - Math.PI / 2, x = 50 + Math.cos(a) * 36.5, y = 50 + Math.sin(a) * 36.5, ice = ICE[i % ICE.length];
-    let sp = '';
-    for (let k = 0; k < 6; k++){ const b = k / 6 * Math.PI * 2 + i, r = 8; sp += '<rect x="' + (x + Math.cos(b) * r - 1.1).toFixed(1) + '" y="' + (y + Math.sin(b) * r - .45).toFixed(1) + '" width="2.2" height=".9" rx=".45" fill="' + SPR[(k + i) % SPR.length] + '" transform="rotate(' + ((b * 57 + 40) | 0) + ' ' + (x + Math.cos(b) * r).toFixed(1) + ' ' + (y + Math.sin(b) * r).toFixed(1) + ')"/>'; }
-    g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12.5" fill="#d9954a" stroke="#b8732f" stroke-width=".8"/>'
-      + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11.2" fill="' + ice + '"/>' + sp
-      + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#d9954a"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.1" fill="rgba(0,0,0,.001)" stroke="#b8732f" stroke-width=".6"/>'
-      + '<ellipse cx="' + (x - 4).toFixed(1) + '" cy="' + (y - 5).toFixed(1) + '" rx="3.2" ry="1.6" fill="#fff" opacity=".55"/>';
+    const a = i / 12 * Math.PI * 2 - Math.PI / 2, x = 50 + Math.cos(a) * 36.5, y = 50 + Math.sin(a) * 36.5;
+    h += '<img src="fx/donut_' + C[i % C.length] + '.webp" alt="" style="left:' + (x - 13.5).toFixed(1) + '%;top:' + (y - 13.5).toFixed(1) + '%;transform:rotate(' + Math.round(a * 57.3 + 90) + 'deg)">';
   }
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + g + '</svg>';
+  return h + '</div>';
 }
 function donutShow(v, n){
   n = Math.max(1, n | 0);
@@ -1759,10 +1758,7 @@ const giftIs = (list, d) => { if (!d || list.includes('0')) return false;
   const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
   return list.some(k => (n && n.includes(k)) || (id && id === k)); };
 let rose = null;
-const ROSE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92C30 80 44 66 52 46" stroke="#3f9a45" stroke-width="5" fill="none" stroke-linecap="round"/>'
-  + '<path d="M30 76c-12-2-18 4-20 10 9 2 16-2 20-10zM40 64c4-10 14-12 20-10-3 8-10 12-20 10z" fill="#58b85e"/>'
-  + '<g transform="translate(60 34)"><circle r="24" fill="#c8102e"/><path d="M-22 -4C-20 -20 -4 -26 8 -22 2 -14 -8 -10 -22 -4z" fill="#e8344e"/><path d="M22 -2C22 -18 8 -26-4 -24 2 -16 10 -10 22 -2z" fill="#a50b25"/>'
-  + '<path d="M-16 8C-20 22 -2 28 12 22 2 18-8 14-16 8z" fill="#e8344e"/><path d="M-8 -6C-8 -14 4 -16 10 -10 6 -2-2 0-8 -6z" fill="#8a0a1f"/><path d="M-4 -8c2-6 10-6 12-1" stroke="#ff7a8f" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>';
+const ROSE_SVG = '<img src="fx/rose.webp" alt="">';   // rendered in 3D (fx/)
 function roseShow(v, n){
   n = Math.max(1, n | 0);
   if (rose){ rose.count += n; if (v) rose.v = v; return; }
@@ -2029,11 +2025,7 @@ function updateCarol(dt){
 // ソフトクリーム: a gift whose name has one of these (?icecream=… to change, ?icecream=0 off): あおちゃん lies down, holds a soft-serve between its paws and licks it
 const ICE = String(Q.get('icecream') || 'icecream,ice cream,ソフトクリーム,アイス,softserve').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 let ice = null;
-const ICE_SVG = '<svg viewBox="0 0 60 100" aria-hidden="true">'
-  + '<path d="M12 54L30 98 48 54z" fill="#e0a95a" stroke="#b07a30" stroke-width="1.6" stroke-linejoin="round"/>'
-  + '<path d="M17 60l20 26M25 56l16 22M14 66l14 18M43 60L23 86M35 56L19 78M46 66L32 84" stroke="#b07a30" stroke-width="1.1" opacity=".8"/>'
-  + '<g class="cream"><path d="M8 56c-3-8 4-12 10-11-4-7 3-13 10-11-1-8 6-12 12-9 5-5 8-10 8-16 6 6 6 14 1 19 7 1 11 8 6 13 6 2 7 10 1 15z" fill="#fffaf0" stroke="#e9dcc4" stroke-width="1.6" stroke-linejoin="round"/>'
-  + '<path d="M14 50c8 2 22 2 32-1M18 40c7 2 17 2 24-1M24 30c5 1 11 1 15-1" stroke="#efe2c8" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="44" rx="4" ry="2" fill="#fff"/></g></svg>';
+const ICE_SVG = '<img class="cone" src="fx/ice_cone.webp" alt=""><img class="cream" src="fx/ice_cream.webp" alt="">';   // rendered in 3D (fx/)
 const TONGUE_SVG = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 2c6-2 12 0 14 3 2 7-1 16-6 17-5 1-8-7-8-13z" fill="#ff7f97" stroke="#d94f6c" stroke-width="1.2"/><path d="M10 6v9" stroke="#d94f6c" stroke-width="1" stroke-linecap="round"/></svg>';
 // a point (u, v) on the lying-down video frame, on screen
 function downPoint(u, v){
@@ -2059,7 +2051,7 @@ function updateIce(dt){
   let base, tip, ch;
   if (clip){ const b = downPoint(0.9, 0.98), m = downPoint(0.94, 0.755); base = b; tip = m; ch = Math.max(30, (b.y - m.y) * 1.15); }   // cone stands between the front paws, cream just under the mouth
   else { const m = mouth(), f = face > 0 ? 1 : -1; tip = {x: m.x + f * s * 0.04, y: m.y + s * 0.06}; base = {x: m.x + f * s * 0.06, y: (rpos || pos).y}; ch = Math.max(30, (base.y - tip.y) * 1.5); }
-  const cw = ch * 0.6;
+  const cw = ch * 149 / 311;
   if (e.t >= 1.3 && !e.shown){ e.shown = true; e.el.style.opacity = '1'; e.el.classList.add('in'); hearts(4, true); }
   e.el.style.width = cw + 'px'; e.el.style.height = ch + 'px';
   e.el.style.left = (base.x - cw / 2) + 'px'; e.el.style.top = (base.y - ch) + 'px';
@@ -2144,16 +2136,7 @@ function updateKuji(dt){
 }
 // びっくりした魚: a gift whose name has one of these (?fish=… to change, ?fish=0 off): a wide-eyed fish chases あおちゃん round the screen
 let fish = null;
-const FISH_SVG = '<svg viewBox="0 0 120 100" aria-hidden="true">'
-  + '<path d="M12 50L-6 30c-2 14-2 26 0 40z" fill="#9aa7b4" stroke="#6f7c89" stroke-width="2" stroke-linejoin="round"/>'
-  + '<ellipse cx="54" cy="50" rx="46" ry="34" fill="#b7c3ce" stroke="#7d8a97" stroke-width="2.4"/>'
-  + '<path d="M40 18c6-12 18-14 22-12-2 6-6 10-12 14z" fill="#9aa7b4" stroke="#7d8a97" stroke-width="2"/>'
-  + '<path d="M36 74c-6 10-4 18 0 20 6-4 10-10 10-18z" fill="#9aa7b4" stroke="#7d8a97" stroke-width="2"/>'
-  + '<path d="M26 44c10-6 22-6 30 0-8 6-20 6-30 0z" fill="#ced7df"/>'
-  + '<circle cx="62" cy="30" r="12" fill="#fff" stroke="#55606b" stroke-width="2"/><circle cx="86" cy="32" r="10" fill="#fff" stroke="#55606b" stroke-width="2"/>'
-  + '<circle cx="64" cy="31" r="3.2" fill="#1d2430"/><circle cx="87" cy="33" r="2.8" fill="#1d2430"/>'
-  + '<g class="jaw"><ellipse cx="88" cy="58" rx="16" ry="18" fill="#7a3040" stroke="#5c6774" stroke-width="3"/><ellipse cx="88" cy="64" rx="9" ry="8" fill="#e98a9a"/></g>'
-  + '<path d="M50 54c4 6 4 12 0 16" stroke="#8b98a5" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const FISH_SVG = '<img src="fx/fish.webp" alt="">';   // rendered in 3D (fx/), faces right
 function fishShow(v, n){
   n = Math.max(1, n | 0);
   if (fish){ fish.until = Math.min(fish.t + 9, fish.until + 1.5 * n); fish.count += n; if (v) fish.v = v; return; }   // a run of fish: a little longer, not forever
@@ -2190,8 +2173,8 @@ function updateFish(dt){
   const kf = 1 - Math.exp(-dt * (e.leaving ? 6 : 3.2));
   const ox = e.x; e.x += (tx - e.x) * kf; e.y += (ty - e.y) * kf;
   const fdir = e.x - ox >= 0 ? 1 : -1; e.face = e.face == null ? fdir : e.face + (fdir - e.face) * Math.min(1, dt * 6);
-  e.el.style.width = Math.round(w) + 'px'; e.el.style.height = Math.round(w * 100 / 120) + 'px';
-  e.el.style.transform = `translate3d(${(e.x - w / 2).toFixed(1)}px, ${(e.y - w * 0.42).toFixed(1)}px, 0) scale(${(Math.abs(e.face) < 0.08 ? 0.08 * Math.sign(e.face || 1) : e.face).toFixed(3)}, 1) rotate(${(Math.sin(e.t * 9) * 6).toFixed(1)}deg)`;
+  e.el.style.width = Math.round(w) + 'px'; e.el.style.height = Math.round(w) + 'px';
+  e.el.style.transform = `translate3d(${(e.x - w / 2).toFixed(1)}px, ${(e.y - w * 0.5).toFixed(1)}px, 0) scale(${(Math.abs(e.face) < 0.08 ? 0.08 * Math.sign(e.face || 1) : e.face).toFixed(3)}, 1) rotate(${(Math.sin(e.t * 9) * 6).toFixed(1)}deg)`;
   if (!e.leaving){
     e.sweatT -= dt;
     if (e.sweatT <= 0){ e.sweatT = 0.35; const d = document.createElement('div'); d.className = 'sweat'; d.textContent = '💦'; d.style.fontSize = Math.round(clamp(s * 0.12, 16, 70)) + 'px';
@@ -2205,18 +2188,17 @@ const isDaifuku = d => { if (!d || DAIFUKU.includes('0')) return false;
   const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
   return DAIFUKU.some(k => (n && n.includes(k)) || (id && id === k)); };
 let eat = null;   // the いちご大福 being eaten: {el, t, bites, more, v, count}
-const DF_BITES = [[16, 50, 15], [26, 31, 14], [24, 70, 15]];   // bite marks, on the side that faces あおちゃん
+const DF_BITES = [[8, 56, 17], [17, 36, 15], [15, 76, 15]];   // percent of the picture: centre x, y, radius   // bite marks, on the side that faces あおちゃん
 let dfId = 0;
 function daifukuSvg(){
-  const id = 'dfm' + (++dfId);
-  return '<svg viewBox="0 0 100 92" aria-hidden="true"><defs><radialGradient id="' + id + 'g" cx="40%" cy="32%" r="72%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff3f6"/><stop offset="1" stop-color="#ffd3df"/></radialGradient>'
-    + '<mask id="' + id + '"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><g class="bites" fill="#000"></g></mask></defs>'
-    // inside, seen where it's bitten: sweet bean paste and a cut strawberry
-    + '<ellipse cx="50" cy="58" rx="39" ry="27" fill="#6e2f2b"/><path d="M50 36c-14 0-20 10-20 18 0 10 9 17 20 22 11-5 20-12 20-22 0-8-6-18-20-18z" fill="#e8344e"/><path d="M50 44c-7 0-10 5-10 10 0 5 4 9 10 12 6-3 10-7 10-12 0-5-3-10-10-10z" fill="#ffc1cb"/>'
-    + '<g mask="url(#' + id + ')"><ellipse cx="50" cy="58" rx="45" ry="32" fill="url(#' + id + 'g)" stroke="#f2bccb" stroke-width="1.6"/>'
-    + '<path d="M36 33c2-14 9-22 14-22s12 8 14 22c-5 3-23 3-28 0z" fill="#e8344e"/><path d="M41 22l1.6 1M50 15v1.6M58 22l-1.6 1M45 29l1 1.3M55 29l-1 1.3" stroke="#ffe08a" stroke-width="2.2" stroke-linecap="round"/>'
-    + '<path d="M40 14c4 3 7 3 10 0 3 3 6 3 10 0-2 5-6 7-10 6-4 1-8-1-10-6z" fill="#4caf50"/>'
-    + '<ellipse cx="34" cy="50" rx="9" ry="5" fill="#fff" opacity=".8"/><circle cx="66" cy="70" r="1.3" fill="#f6d9e0"/><circle cx="58" cy="78" r="1.1" fill="#f6d9e0"/><circle cx="74" cy="58" r="1.2" fill="#f6d9e0"/></g></svg>';
+  // rendered in 3D (fx/): the inside (bean paste and strawberry) under the mochi; bites are cut out of the mochi with a mask
+  return '<img class="dfin" src="fx/daifuku_in.webp" alt=""><img class="dfout" src="fx/daifuku.webp" alt="">';
+}
+function daifukuBites(el, list){
+  const g = el.querySelector('.dfout'); if (!g) return;
+  const m = list.map(([cx, cy, r]) => 'radial-gradient(ellipse ' + r + '% ' + r + '% at ' + cx + '% ' + cy + '%, transparent 96%, #000 100%)').join(', ');
+  g.style.webkitMaskImage = m || 'none'; g.style.maskImage = m || 'none';
+  g.style.webkitMaskComposite = 'source-in'; g.style.maskComposite = 'intersect';
 }
 function daifukuEat(d, v, n){
   n = Math.max(1, n | 0);
@@ -2243,8 +2225,7 @@ function updateDaifuku(dt){
   const BT = [e.fly + 0.5, e.fly + 1.3, e.fly + 2.1], GULP = e.fly + 2.9, END = GULP + 0.4;
   while (e.bites < 3 && e.t >= BT[e.bites]){
     const [cx, cy, r] = DF_BITES[e.bites++];
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
-    const g = e.el.querySelector('.bites'); if (g) g.append(c);
+    daifukuBites(e.el, DF_BITES.slice(0, e.bites));
     munchT = 0.75; wiggleT = 0.6;
     mogu(mx, my - w * 0.6, ['もぐっ', 'もぐもぐ', 'あむっ'][e.bites - 1]);
     for (let n = 0; n < 6; n++){ const cr = document.createElement('div'); cr.className = 'crumb'; cr.textContent = rnd(['✦', '・', '✧']); cr.style.color = rnd(['#fff', '#ffc1cb', '#ffffff']); cr.style.left = (mx - f * w * 0.3) + 'px'; cr.style.top = my + 'px'; const a = Math.random() * Math.PI; cr.style.setProperty('--dx', Math.cos(a) * 46 + 'px'); cr.style.setProperty('--dy', -Math.sin(a) * 34 + 24 + 'px'); host.append(cr); setTimeout(()=>cr.remove(), 800); }
@@ -2258,7 +2239,7 @@ function updateDaifuku(dt){
   if (e.t >= END){
     if (e.more > 0){   // the next one is already here
       e.more--; e.t = 0; e.bites = 0; e.gulped = false; e.fly = 0.5;
-      const g = e.el.querySelector('.bites'); if (g) g.innerHTML = '';
+      daifukuBites(e.el, []);
       hearts(4, true); return;
     }
     e.el.remove(); eat = null;
