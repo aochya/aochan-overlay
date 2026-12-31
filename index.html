@@ -2177,7 +2177,7 @@ function updateIce(dt){
   if (e.done && e.t >= e.until + 0.6){ e.el.remove(); e.tg.remove(); ice = null; }
 }
 // お守り: a gift whose name has one of these (?omamori=… to change, ?omamori=0 off): あおちゃん shakes the omikuji box and draws the sender's fortune
-const OMAMORI = String(Q.get('omamori') || 'omamori,お守り,おまもり,御守,守り,amulet,charm,おみくじ,omikuji,talisman,fortune').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const OMAMORI = String(Q.get('omamori') || 'omamori,お守り,おまもり,御守り,御守,お守,守,amulet,charm,おみくじ,omikuji,talisman,fortune').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 // chances out of 100: 大吉 20, 中吉 20, 小吉 20, 吉 20, 末吉 12, 凶 8
 const FORTUNES = [
   {k: '大吉', w: 20, c: '#c8102e', lines: ['大吉だわん！ことしは最高の一年になるわん！', 'すごいわん！大吉！いいことぜんぶ来るわん！']},
