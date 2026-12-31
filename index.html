@@ -70,6 +70,11 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 .sprOld i{position:absolute;inset:0;background-repeat:no-repeat}
 #treat{position:absolute;left:0;top:0;width:64px;height:64px;z-index:6;pointer-events:none;display:grid;place-items:center;font-size:46px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 #treat img{width:100%;height:100%;object-fit:contain}
+/* いちご大福: drawn here (not TikTok's gift picture); held at あおちゃん's mouth and eaten in bites */
+.daifuku{position:absolute;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(90,30,40,.25));will-change:transform}
+.daifuku svg{width:100%;height:100%;display:block;overflow:visible}
+.mogu{position:absolute;z-index:8;pointer-events:none;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #e0567a,0 0 8px rgba(224,86,122,.8);animation:mogu .9s ease-out forwards}
+@keyframes mogu{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 .crumb{position:absolute;z-index:6;pointer-events:none;font-size:18px;color:#ffd54a;animation:crumb .7s ease-out forwards}
 @keyframes crumb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 #ball{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 13%),linear-gradient(#ff5a5f 0 46%,#fff 46% 54%,#3fa9f5 54%);box-shadow:inset -3px -4px 0 rgba(0,0,0,.15),0 3px 0 rgba(0,0,0,.12)}
@@ -123,6 +128,36 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 #dog.battle .battleBadge{display:block;animation:badge .9s ease-in-out infinite}
 @keyframes badge{50%{translate:0 -4px}}
 .invite.notice{background:linear-gradient(135deg,#5b8cff,#9b6bff)}
+/* big thank-you for a gift, facing the viewers: "○○さん / バラ ありがとう！" */
+.gthanks{position:absolute;left:50%;z-index:9;pointer-events:none;transform:translate(-50%,-50%);text-align:center;font-weight:900;color:#fff;line-height:1.15;max-width:94%;
+  background:linear-gradient(135deg,#ff6f91,#ffb347);border:5px solid #fff;border-radius:36px;padding:.35em .8em .45em;box-shadow:0 8px 26px rgba(0,0,0,.35);text-shadow:0 3px 0 rgba(150,30,60,.5);animation:gthanks 4.6s ease-out forwards}
+.gthanks .who{display:block;font-size:.62em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gthanks .what{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.gthanks .cnt{display:inline-block;margin-left:.2em;font-size:.7em;color:#fff7b0}
+.gthanks.daifuku{background:linear-gradient(135deg,#ff8fb1,#ffd1dc 55%,#ff6f91);border-color:#fff;box-shadow:0 0 0 6px #ff6f91,0 0 40px rgba(255,120,160,.9);animation:gthanks 5.6s ease-out forwards}
+@keyframes gthanks{0%{opacity:0;scale:.3}9%{opacity:1;scale:1.12}15%{scale:.96}21%{scale:1}21%,88%{opacity:1}35%,55%,75%{translate:0 -8px}45%,65%{translate:0 0}100%{opacity:0;scale:1}}
+.berry{position:absolute;top:-8%;z-index:9;pointer-events:none;animation:berry linear forwards}
+/* ドーナツ: colourful doughnuts ringed round あおちゃん's face like a lion's mane (drawn here) */
+.mane{position:absolute;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
+.mane svg{width:100%;height:100%;display:block;overflow:visible;animation:maneIn .7s cubic-bezier(.3,1.5,.5,1) both}
+.mane.roar svg{animation:maneRoar .9s ease-out}
+.mane.off svg{animation:maneOff .5s ease-in forwards}
+@keyframes maneIn{from{opacity:0;transform:scale(2.4) rotate(160deg)}to{opacity:1;transform:none}}
+@keyframes maneRoar{0%{transform:scale(1)}18%{transform:scale(1.22) rotate(-6deg)}36%{transform:scale(1.12) rotate(5deg)}60%{transform:scale(1.16) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes maneOff{to{opacity:0;transform:scale(1.8) rotate(-120deg)}}
+.rose{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 4px 6px rgba(90,0,20,.3))}
+.rose svg{width:100%;height:100%;display:block;overflow:visible}
+.petal{position:absolute;z-index:8;pointer-events:none;width:14px;height:10px;border-radius:60% 40% 60% 40%;background:#e8344e;animation:petal linear forwards}
+@keyframes petal{to{transform:translate(var(--dx),var(--fall)) rotate(var(--rot));opacity:0}}
+.fish{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.fish svg{width:100%;height:100%;display:block;overflow:visible}
+.fish .jaw{transform-origin:78px 52px;animation:chomp .32s ease-in-out infinite alternate}
+@keyframes chomp{to{transform:scaleY(.72)}}
+.sweat{position:absolute;z-index:8;pointer-events:none;animation:sweat .8s ease-out forwards}
+@keyframes sweat{to{transform:translate(var(--dx),24px);opacity:0}}
+.gao{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#ffdd55;white-space:nowrap;letter-spacing:.04em;-webkit-text-stroke:.06em #b3471b;paint-order:stroke;text-shadow:0 .08em 0 #7a2a0a,0 0 .3em rgba(255,150,40,.9);animation:gao 1.3s ease-out forwards}
+@keyframes gao{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}40%,52%,64%{translate:4px 0}46%,58%{translate:-4px 0}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
+@keyframes berry{to{transform:translateY(var(--fall)) rotate(var(--rot));opacity:.9}}
 .invite small{display:block;font-size:.5em;font-weight:800;opacity:.95}
 @keyframes invite{0%{opacity:0;scale:.3}8%{opacity:1;scale:1.12}14%{scale:.95}20%{scale:1}20%,88%{opacity:1}30%,50%,70%{translate:0 -8px}40%,60%,80%{translate:0 0}100%{opacity:0}}
 .pal{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:50% 100%}
@@ -225,7 +260,7 @@ body.noboard #board{display:none}
         <button id="t1">+1タップ</button><button id="t10">+10タップ</button><button id="t100">+100タップ</button>
       </div>
       <div class="row">
-        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="ownerReset" class="alt">飼い主をリセット</button>
+        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ownerReset" class="alt">飼い主をリセット</button>
       </div>
       <div class="row">
         <button id="j1" class="alt">1人入室</button><button id="j5" class="alt">5人入室</button><button id="cm" class="alt">ランダムなコメント</button>
@@ -664,7 +699,7 @@ function drawAvatar(dt, now){
   const drowsy = !sleeping && performance.now() - lastEvent > 60000 ? clamp((performance.now() - lastEvent - 60000) / 25000, 0, 1) : 0;
   const pant = !sleeping && !mouthMoving && !yawn && (energy > 0.55 || j > 0.3) && !MOVING.has(mode) ? 1 : 0;
   avatar.setPose({
-    jaw: munchT > 0 ? 0.15 + 0.45 * Math.abs(Math.sin(t * 13)) : yawn ? 0.95 * yawn : (mode === 'run' || mode === 'back' || mode === 'fetch') && !mouthMoving ? 0.4 + Math.sin(t * 14) * 0.1 : mouthMoving ? Math.max(0, 0.25 + 0.55 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1)) : pant ? 0.26 + Math.sin(t * 15) * 0.1 : (dogEl.classList.contains('happy') ? 0.15 : 0),
+    jaw: roarT > 0 ? 0.92 : munchT > 0 ? 0.15 + 0.45 * Math.abs(Math.sin(t * 13)) : yawn ? 0.95 * yawn : (mode === 'run' || mode === 'back' || mode === 'fetch') && !mouthMoving ? 0.4 + Math.sin(t * 14) * 0.1 : mouthMoving ? Math.max(0, 0.25 + 0.55 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1)) : pant ? 0.26 + Math.sin(t * 15) * 0.1 : (dogEl.classList.contains('happy') ? 0.15 : 0),
     smile: sleeping ? 0 : (talking || pant || j > 0.2 || dogEl.classList.contains('happy')) ? 0.9 : 0.35 - drowsy * 0.2,
     roll: (tiltT > 0 ? tiltA : 0) + (curiousT > 0 ? tiltA * Math.sin(clamp(curiousT / 1.4, 0, 1) * Math.PI) * 1.9 : 0) + (mode === 'dance' ? Math.sin(t * 12) * 0.2 : MOVING.has(mode) ? Math.sin(t * 9) * 0.04 : Math.sin(t * 0.9) * 0.03),
     pitch: yawn ? -0.3 * yawn : mode === 'sit' ? -0.18 : mode === 'down' ? 0.12 + drowsy * 0.08 : mode === 'sniff' ? 0.4 + Math.sin(t * 20) * 0.08 : mode === 'paw' ? -0.1 : j > 0.3 ? -0.08 : 0,
@@ -704,7 +739,7 @@ const host = $('stage');
 const pos = {x: 200, y: 400}, target = {x: 200, y: 400};
 let face = 1, mode = 'idle', modeT = 2, spinT = 0, lastEvent = performance.now();
 let runPath = [], runSpeed = 1, runTol = 0.45, runEnd = 'down';
-const MOVING = new Set(['walk', 'goto', 'run', 'fetch', 'back', 'sniff']);
+const MOVING = new Set(['walk', 'goto', 'run', 'fetch', 'back', 'sniff', 'flee']);
 const W = () => host.clientWidth, H = () => host.clientHeight;
 // a tall screen (vertical stream): the ranking goes to the top left and あおちゃん walks along the bottom, bigger
 const tall = () => H() > W() * 1.2;
@@ -772,6 +807,11 @@ if (sayChan) sayChan.onmessage = ev => {
   else if (m.type === 'say-set' && Array.isArray(m.lines) && !Q.get('say')){ sayLines = m.lines.map(String).slice(0, 20).map(x => x.slice(0, 60)); sayEvery = clamp(Number(m.every) || 0, 0, 120); sayIdx = 0; }
   else if (m.type === 'say-now') sayNotice(true);
   else if (m.type === 'battle-set'){ battleAuto = false; setBattle(!!m.on); }
+  else if (m.type === 'daifuku-test') daifukuEat(null, null);
+  else if (m.type === 'donut-test') donutShow(null, 1);
+  else if (m.type === 'rose-test') roseShow(null, 1);
+  else if (m.type === 'fish-test') fishShow(null, 1);
+  else if (m.type === 'thanks-test') giftCall({v: {name: 'テスト', coins: 0, taps: 0}, g: 'バラ', n: 5});
   if (m.type === 'say-ping') sayChan.postMessage({type: 'battle-state', on: battleOn});
 };
 function banner(big, sub, cls){
@@ -864,6 +904,7 @@ function updateBall(dt){
   ball.el.style.zIndex = ball.held ? 7 : 5;
 }
 function arrived(){
+  if (mode === 'flee'){ if (fish) fleeNext(); else setMode('idle', 1.5); return; }
   if (mode === 'run'){ if (runPath.length){ Object.assign(target, runPath.shift()); return; } setMode(runEnd, runEnd === 'down' ? 3 : 1.5); return; }
   if (mode === 'fetch'){ ball.held = true; pickTarget(); setMode('back', 99); return; }
   if (mode === 'back'){ ball.held = false; ball.t = 0; ball.y = ball.floor = pos.y; ball.vy = -260; setMode('sit', 3); hearts(3); return; }
@@ -948,7 +989,7 @@ function tick(now){
   if (MOVING.has(mode)){
     const dx = target.x - pos.x, dy = target.y - pos.y, d = Math.hypot(dx, dy);
     if (mode === 'run') runSpeed += ((2.4 + Math.sin(now / 700) * 0.9) - runSpeed) * Math.min(1, dt * 3);
-    const k = {walk: 1, goto: 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: 0.3}[mode];
+    const k = {walk: 1, goto: 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: 0.3, flee: 3}[mode];
     want = base * k;
     const slowR = mode === 'run' ? 0 : s * 1.1;
     if (slowR && d < slowR) want *= Math.max(0.2, d / slowR);
@@ -1025,7 +1066,7 @@ function tick(now){
   runFrame += dt;
   showPoseImage();
   placeBubble(s, jumpY);
-  updateBall(dt); updateTreats(dt); updatePals(dt);
+  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
 }
@@ -1195,7 +1236,7 @@ function logLine(text, to){
   d.append(t, document.createTextNode(text)); const L = $('log'); L.prepend(d); while (L.children.length > 30) L.lastChild.remove();
 }
 let endShow = null, showingKind = '';
-function show(text, v, quick){
+function show(text, v, quick, noBubble){
   // shows one line in the bubble; resolves when it has been on screen long enough
   return new Promise(res=>{
     talking = true; wiggleT = 0.6; tiltT = 1.6; tiltA = rnd([0.16, -0.12]); dogEl.classList.add('talk', 'happy'); setFace('happy'); if (mode === 'walk') setMode('idle', 1);
@@ -1205,7 +1246,7 @@ function show(text, v, quick){
       bTo.append(document.createTextNode('→ ' + v.name + 'さん '));
       const b = document.createElement('b'); b.textContent = 'Lv' + (levelOf(affection(v)) + 1); bTo.append(b);
     }
-    bText.textContent = ''; bubble.classList.add('on');
+    bText.textContent = ''; if (!noBubble) bubble.classList.add('on');
     let i = 0; const chars = [...text];
     const typer = setInterval(()=>{ bText.textContent = chars.slice(0, ++i).join(''); if (i >= chars.length){ clearInterval(typer); dogEl.classList.remove('talk'); } }, 45);
     speakAloud(text); logLine(text, v && v.name); sendWs({type:'said', text});
@@ -1261,7 +1302,7 @@ const T_OWNER = {
   cmd: ['かしこまりましたわん、{n}！', '{n}の言うとおりにするわん！', 'はい、{n}！すぐやるわん！']
 };
 // gift names as TikTok sends them (English) -> what あおちゃん says; anything else is said as it comes
-const GIFT_JA = {'rose':'バラ','rosa':'バラ','tiktok':'TikTok','finger heart':'指ハート','heart me':'ハートミー','hand hearts':'ハンドハート','heart':'ハート','love you':'ラブユー','i love you':'アイラブユー','gg':'GG','ice cream cone':'アイスクリーム','ice cream':'アイスクリーム','doughnut':'ドーナツ','donut':'ドーナツ','perfume':'香水','sunglasses':'サングラス','corgi':'コーギー','galaxy':'ギャラクシー','lion':'ライオン','universe':'ユニバース','tiktok universe':'ユニバース','choco strawberries':'いちごチョコ','hat and mustache':'帽子とおひげ','confetti':'紙ふぶき','paper crane':'おりづる','money gun':'マネーガン','swan':'白鳥','train':'電車','sports car':'スポーツカー','fireworks':'花火','cake':'ケーキ','coffee':'コーヒー','mic':'マイク','panda':'パンダ','teddy bear':'くまのぬいぐるみ','butterfly':'ちょうちょ','star':'お星さま','flower':'お花','sunflower':'ひまわり','mishka bear':'くまさん','cap':'帽子','hearts':'ハート','friendship necklace':'ネックレス','rainbow':'にじ','gamepad':'ゲームパッド','whale diving':'クジラ','dragon flame':'ドラゴン','interstellar':'インターステラー','falcon':'ハヤブサ','rocket':'ロケット','castle':'お城','crown':'王冠','kiss':'キス','lollipop':'ぺろぺろキャンディ','cupcake':'カップケーキ','tea':'お茶','pizza':'ピザ','gift box':'ギフトボックス'};
+const GIFT_JA = {'rose':'バラ','rosa':'バラ','tiktok':'TikTok','finger heart':'指ハート','heart me':'ハートミー','hand hearts':'ハンドハート','heart':'ハート','love you':'ラブユー','i love you':'アイラブユー','gg':'GG','ice cream cone':'アイスクリーム','ice cream':'アイスクリーム','doughnut':'ドーナツ','donut':'ドーナツ','perfume':'香水','sunglasses':'サングラス','corgi':'コーギー','galaxy':'ギャラクシー','lion':'ライオン','universe':'ユニバース','tiktok universe':'ユニバース','choco strawberries':'いちごチョコ','hat and mustache':'帽子とおひげ','confetti':'紙ふぶき','paper crane':'おりづる','money gun':'マネーガン','swan':'白鳥','train':'電車','sports car':'スポーツカー','fireworks':'花火','cake':'ケーキ','coffee':'コーヒー','mic':'マイク','panda':'パンダ','teddy bear':'くまのぬいぐるみ','butterfly':'ちょうちょ','star':'お星さま','flower':'お花','sunflower':'ひまわり','mishka bear':'くまさん','cap':'帽子','hearts':'ハート','friendship necklace':'ネックレス','rainbow':'にじ','gamepad':'ゲームパッド','whale diving':'クジラ','dragon flame':'ドラゴン','interstellar':'インターステラー','falcon':'ハヤブサ','rocket':'ロケット','castle':'お城','crown':'王冠','kiss':'キス','lollipop':'ぺろぺろキャンディ','cupcake':'カップケーキ','tea':'お茶','pizza':'ピザ','gift box':'ギフトボックス','strawberry daifuku':'いちご大福','daifuku':'大福','mochi':'おもち','surprised fish':'びっくりした魚','shocked fish':'びっくりした魚'};
 function giftJa(name){
   const s = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20); if (!s) return '';
   return GIFT_JA[s.toLowerCase()] || s;
@@ -1365,7 +1406,7 @@ function mockLine(kind, v, text, big, coins){
   const l = lvOf(v);
   if (kind === 'gift' && text){   // a thank-you that names the gift: "○○さん、バラありがとう"
     const g = text, tier = giftTier(coins || 0);
-    return fill(pickFresh(isVip(v) ? T2.giftNVip : T2.giftN[tier]), v).replace(/\{g\}/g, g);
+    return fill(pickFresh(isVip(v) ? T2.giftNVip : T2.giftN[tier]).replace(/\{n\}/g, v ? honor(v) : ''), v).replace(/\{g\}/g, g);
   }
   if (isVip(v)){ const o = T_OWNER[kind === 'gift' && big ? 'giftBig' : kind] || T_OWNER.comment; return fill(pickFresh(o), v); }
   if (kind === 'gift' && big) return fill(pickFresh(T_BIG), v);
@@ -1498,8 +1539,9 @@ async function pump(){
     if (item.kind === 'comment') lastComment = Date.now();
     const line = await makeLine(item);
     showingKind = item.kind;
+    if (item.kind === 'gift' && !item.df) giftCall(item);
     if (item.kind === 'streamer') convoUntil = Date.now() + (CONVO + 6) * 1000;
-    await show(line, item.kind === 'streamer' || item.kind === 'joins' || (item.kind === 'cmd' && !item.v) ? null : item.v, item.kind === 'cmd');
+    await show(line, item.kind === 'streamer' || item.kind === 'joins' || (item.kind === 'cmd' && !item.v) ? null : item.v, item.kind === 'cmd', item.kind === 'gift');
     showingKind = '';
   } catch (e) { console.warn(e); }
   busy = false; setTimeout(pump, 300);
@@ -1552,12 +1594,284 @@ function ownerCheck(v){
 }
 let ownerFxT = 0;
 // ---------- treats: a gift's own icon flies to あおちゃん, who eats it ----------
-// default: the strawberry-chocolate gift (いちごチョコ). ?treat=strawberry,rose,5655 matches any part of a gift's name, or its id; ?treat=all every gift; ?treat=0 none
-const TREAT = String(Q.get('treat') || 'strawberr,いちご,イチゴ,苺').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+// default: none (only いちご大福 has a special show, Dec 31). ?treat=strawberry,rose,5655 matches any part of a gift's name, or its id; ?treat=all every gift; ?treat=0 none
+const TREAT = String(Q.get('treat') || '0').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 const isTreat = d => { if (TREAT.includes('0')) return false; if (TREAT.includes('all')) return true;
   const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
   return TREAT.some(k => (n && n.includes(k)) || (id && id === k)); };
 const treats = []; let munchT = 0;
+// ---------- big thank-you for gifts, facing the viewers ----------
+const honor = v => v ? v.name + (isVip(v) ? 'さま' : 'さん') : '';
+function bigThanks(who, what, n, cls, secs){
+  document.querySelectorAll('.gthanks').forEach(x=>x.remove());
+  const el = document.createElement('div'); el.className = 'gthanks' + (cls ? ' ' + cls : '');
+  if (who){ const w = document.createElement('span'); w.className = 'who'; w.textContent = who; el.append(w); }
+  const t = document.createElement('span'); t.className = 'what'; t.textContent = what;
+  if (n > 1){ const c = document.createElement('span'); c.className = 'cnt'; c.textContent = '×' + n; t.append(c); }
+  el.append(t);
+  el.style.fontSize = Math.round(clamp(W() * (tall() ? 0.085 : 0.06), 24, 110)) + 'px';
+  el.style.top = (H() * (tall() ? 0.55 : 0.42)) + 'px';
+  if (secs) el.style.animationDuration = secs + 's';
+  host.append(el); setTimeout(()=>el.remove(), ((secs || 4.6) + 0.2) * 1000);
+}
+function giftCall(item){
+  const v = item.v, g = item.g || '';
+  bigThanks(honor(v), (g ? g + ' ' : 'ギフト ') + 'ありがとう！', item.n || 1, '', 4.6);
+  if (!eat && !donut && !rose && !fish && mode !== 'sleep') setMode('sit', 3.6);   // sits and faces the viewers to say it
+  hearts(8, true);
+}
+function berries(n){
+  for (let i = 0; i < n; i++){
+    const b = document.createElement('div'); b.className = 'berry'; b.textContent = rnd(['🍓', '🍓', '🍓', '💗', '✨']);
+    b.style.left = (Math.random() * 96) + '%'; b.style.fontSize = Math.round(clamp(size() * (0.1 + Math.random() * 0.08), 18, 90)) + 'px';
+    const d = 1.6 + Math.random() * 1.6; b.style.animationDuration = d + 's'; b.style.animationDelay = (Math.random() * 0.8) + 's';
+    b.style.setProperty('--fall', (H() * 1.15) + 'px'); b.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+    host.append(b); setTimeout(()=>b.remove(), (d + 1) * 1000);
+  }
+}
+// ドーナツ: a gift whose name has one of these (?donut=… to change, ?donut=0 off): a doughnut mane and ガオー！
+const DONUT = String(Q.get('donut') || 'doughnut,donut,ドーナツ,どーなつ').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const isDonut = d => { if (!d || DONUT.includes('0')) return false;
+  const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
+  return DONUT.some(k => (n && n.includes(k)) || (id && id === k)); };
+let donut = null, roarT = 0;
+function maneSvg(){
+  const ICE = ['#ff7fb0', '#ffd84d', '#7fe0c0', '#7fb8ff', '#c99bff', '#ffa45c'], SPR = ['#fff', '#ff4f6d', '#4fc3ff', '#ffe14d', '#7be36b'];
+  let g = '';
+  for (let i = 0; i < 12; i++){
+    const a = i / 12 * Math.PI * 2 - Math.PI / 2, x = 50 + Math.cos(a) * 36.5, y = 50 + Math.sin(a) * 36.5, ice = ICE[i % ICE.length];
+    let sp = '';
+    for (let k = 0; k < 6; k++){ const b = k / 6 * Math.PI * 2 + i, r = 8; sp += '<rect x="' + (x + Math.cos(b) * r - 1.1).toFixed(1) + '" y="' + (y + Math.sin(b) * r - .45).toFixed(1) + '" width="2.2" height=".9" rx=".45" fill="' + SPR[(k + i) % SPR.length] + '" transform="rotate(' + ((b * 57 + 40) | 0) + ' ' + (x + Math.cos(b) * r).toFixed(1) + ' ' + (y + Math.sin(b) * r).toFixed(1) + ')"/>'; }
+    g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12.5" fill="#d9954a" stroke="#b8732f" stroke-width=".8"/>'
+      + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11.2" fill="' + ice + '"/>' + sp
+      + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#d9954a"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.1" fill="rgba(0,0,0,.001)" stroke="#b8732f" stroke-width=".6"/>'
+      + '<ellipse cx="' + (x - 4).toFixed(1) + '" cy="' + (y - 5).toFixed(1) + '" rx="3.2" ry="1.6" fill="#fff" opacity=".55"/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + g + '</svg>';
+}
+function donutShow(v, n){
+  n = Math.max(1, n | 0);
+  if (donut){ donut.more = Math.min(4, donut.more + n); donut.count += n; if (v) donut.v = v; return; }
+  const el = document.createElement('div'); el.className = 'mane'; el.innerHTML = maneSvg(); host.append(el);
+  donut = {el, t: 0, roars: 0, more: Math.min(4, n - 1), v: v || null, count: n};
+  wake(); setMode('idle', 1); perkT = 2; joy(3);
+  bigThanks(v ? honor(v) + 'から' : '', '🍩ドーナツ🍩', n, '', 3);
+}
+function gao(x, y, big, text){
+  const el = document.createElement('div'); el.className = 'gao'; el.textContent = text || (big ? 'ガオーーー！' : 'ガオー！');
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.fontSize = Math.round(clamp(size() * (big ? 0.36 : 0.28), 34, 200)) + 'px';
+  host.append(el); setTimeout(()=>el.remove(), 1350);
+}
+function updateDonut(dt){
+  roarT = Math.max(0, roarT - dt);
+  if (!donut) return;
+  const e = donut; e.t += dt;
+  if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1);
+  const s = size(), w = s * 0.98, f = face > 0 ? 1 : -1, P = rpos || pos;
+  const hx = P.x + f * 0.224 * s, hy = P.y - s * DOG_RATIO * (1 - 0.29) - jumpY;
+  e.el.style.width = e.el.style.height = Math.round(w) + 'px';
+  e.el.style.transform = `translate3d(${(hx - w / 2).toFixed(1)}px, ${(hy - w / 2).toFixed(1)}px, 0)`;
+  const ROARS = [1.0, 2.5];
+  if (e.roars < 2 && e.t >= ROARS[e.roars]){
+    const big = e.roars === 0; e.roars++;
+    roarT = 0.9; shakeT = 1; e.el.classList.remove('roar'); void e.el.offsetWidth; e.el.classList.add('roar');
+    gao(hx, hy - w * 0.62, big); hearts(big ? 6 : 3, true);
+    if (big) enqueue({kind:'cmd', v: null, pri: 8, fixed: rnd(['ガオーーー！ライオンあおちゃんだわん！', 'ガオー！ドーナツのたてがみ、かっこいいわん？', 'ガオーーー！こわくないわん、かわいいライオンわん！'])});
+  }
+  if (e.t >= 3.6 && !e.off){ e.off = true; if (e.more > 0){ e.more--; e.t = 0.6; e.roars = 0; e.off = false; return; } e.el.classList.add('off'); }
+  if (e.t >= 4.1){
+    e.el.remove(); donut = null;
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    const line = (who ? who + '、' : '') + 'ドーナツ' + (n > 1 ? n + 'こ' : '') + 'ありがとうわん！' + rnd(['ガオー！', 'たてがみ、たのしかったわん！', 'かっこよかったわん？']);
+    setMode('sit', 4); joy(4); hearts(12, true);
+    enqueue({kind:'gift', v: e.v, pri: 7, fixed: line, df: true});
+    bigThanks(who, 'ドーナツ ありがとう！', n, '', 5);
+  }
+}
+// バラ: a gift whose name has one of these (?rose=… to change, ?rose=0 off): あおちゃん brings a rose in its mouth and offers it to the viewers
+const ROSE = String(Q.get('rose') || 'rose,rosa,バラ,ばら,薔薇').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const FISH = String(Q.get('fish') || 'びっくり,ビックリ,surprised,shocked,fish,魚,さかな').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const giftIs = (list, d) => { if (!d || list.includes('0')) return false;
+  const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
+  return list.some(k => (n && n.includes(k)) || (id && id === k)); };
+let rose = null;
+const ROSE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92C30 80 44 66 52 46" stroke="#3f9a45" stroke-width="5" fill="none" stroke-linecap="round"/>'
+  + '<path d="M30 76c-12-2-18 4-20 10 9 2 16-2 20-10zM40 64c4-10 14-12 20-10-3 8-10 12-20 10z" fill="#58b85e"/>'
+  + '<g transform="translate(60 34)"><circle r="24" fill="#c8102e"/><path d="M-22 -4C-20 -20 -4 -26 8 -22 2 -14 -8 -10 -22 -4z" fill="#e8344e"/><path d="M22 -2C22 -18 8 -26-4 -24 2 -16 10 -10 22 -2z" fill="#a50b25"/>'
+  + '<path d="M-16 8C-20 22 -2 28 12 22 2 18-8 14-16 8z" fill="#e8344e"/><path d="M-8 -6C-8 -14 4 -16 10 -10 6 -2-2 0-8 -6z" fill="#8a0a1f"/><path d="M-4 -8c2-6 10-6 12-1" stroke="#ff7a8f" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>';
+function roseShow(v, n){
+  n = Math.max(1, n | 0);
+  if (rose){ rose.count += n; if (v) rose.v = v; return; }
+  const el = document.createElement('div'); el.className = 'rose'; el.innerHTML = ROSE_SVG; host.append(el);
+  rose = {el, t: 0, phase: 'walk', v: v || null, count: n};
+  wake(); perkT = 2; joy(3); wiggleT = 1;
+  goTo(W() / 2, floorBot());   // walks toward the viewers, rose in mouth
+  bigThanks(v ? honor(v) + 'から' : '', '🌹バラ🌹', n, '', 2.8);
+}
+function petals(x, y, n){
+  for (let i = 0; i < n; i++){
+    const p = document.createElement('div'); p.className = 'petal'; p.style.left = (x + (Math.random() - 0.5) * 80) + 'px'; p.style.top = (y + (Math.random() - 0.5) * 40) + 'px';
+    const k = clamp(size() / 230, 0.8, 2.6); p.style.width = (14 * k) + 'px'; p.style.height = (10 * k) + 'px'; p.style.background = rnd(['#e8344e', '#c8102e', '#ff6f86']);
+    const d = 1.6 + Math.random() * 1.4; p.style.animationDuration = d + 's';
+    p.style.setProperty('--dx', ((Math.random() - 0.5) * 160) + 'px'); p.style.setProperty('--fall', (H() * (0.2 + Math.random() * 0.25)) + 'px'); p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    host.append(p); setTimeout(()=>p.remove(), (d + 0.2) * 1000);
+  }
+}
+function updateRose(dt){
+  if (!rose) return;
+  const e = rose; e.t += dt;
+  const s = size(), w = clamp(s * 0.4, 40, 240), f = face > 0 ? 1 : -1, P = rpos || pos;
+  const mx = P.x + f * 0.33 * s, my = P.y - s * DOG_RATIO * 0.5 - jumpY;
+  if (e.phase === 'walk'){
+    // the stem sits in the mouth, the flower points ahead
+    e.el.style.width = e.el.style.height = Math.round(w) + 'px';
+    e.el.style.transform = `translate3d(${(mx - w * (f > 0 ? 0.1 : 0.9)).toFixed(1)}px, ${(my - w * 0.9).toFixed(1)}px, 0) scale(${f}, 1) rotate(${(Math.sin(e.t * 6) * 4).toFixed(1)}deg)`;
+    if (e.t > 0.6 && (mode !== 'goto' || e.t > 3.2)){ e.phase = 'offer'; e.t0 = e.t; e.x0 = mx; e.y0 = my - w * 0.4; setMode('sit', 5); hearts(6, true); petals(mx, my, 8); }
+    return;
+  }
+  if (MOVING.has(mode)) setMode('sit', 3);
+  const p = clamp((e.t - e.t0) / 0.9, 0, 1), k = 1 - Math.pow(1 - p, 3);
+  const tx = W() / 2, ty = H() * (tall() ? 0.6 : 0.45), W2 = w * (1 + 1.4 * k);
+  const x = e.x0 + (tx - e.x0) * k, y = e.y0 + (ty - e.y0) * k;
+  const fade = clamp((e.t - e.t0 - 3.2) / 0.5, 0, 1);
+  e.el.style.width = e.el.style.height = Math.round(W2) + 'px'; e.el.style.opacity = (1 - fade).toFixed(2);
+  e.el.style.transform = `translate3d(${(x - W2 / 2).toFixed(1)}px, ${(y - W2 / 2).toFixed(1)}px, 0) rotate(${(-18 + Math.sin(e.t * 2.4) * 6).toFixed(1)}deg)`;
+  if (!e.said && p >= 1){ e.said = true; petals(tx, ty - W2 * 0.3, 16);
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: (who ? who + '、' : '') + 'バラ' + (n > 1 ? n + '本' : '') + 'ありがとうわん！' + rnd(['どうぞ、おかえしだわん！', 'このバラ、どうぞわん！', 'きれいでしょわん？どうぞ！'])});
+    bigThanks(who, 'バラ ありがとう！', n, '', 4.4);
+  }
+  if (fade >= 1){ e.el.remove(); rose = null; }
+}
+// びっくりした魚: a gift whose name has one of these (?fish=… to change, ?fish=0 off): a wide-eyed fish chases あおちゃん round the screen
+let fish = null;
+const FISH_SVG = '<svg viewBox="0 0 120 100" aria-hidden="true">'
+  + '<path d="M12 50L-6 30c-2 14-2 26 0 40z" fill="#9aa7b4" stroke="#6f7c89" stroke-width="2" stroke-linejoin="round"/>'
+  + '<ellipse cx="54" cy="50" rx="46" ry="34" fill="#b7c3ce" stroke="#7d8a97" stroke-width="2.4"/>'
+  + '<path d="M40 18c6-12 18-14 22-12-2 6-6 10-12 14z" fill="#9aa7b4" stroke="#7d8a97" stroke-width="2"/>'
+  + '<path d="M36 74c-6 10-4 18 0 20 6-4 10-10 10-18z" fill="#9aa7b4" stroke="#7d8a97" stroke-width="2"/>'
+  + '<path d="M26 44c10-6 22-6 30 0-8 6-20 6-30 0z" fill="#ced7df"/>'
+  + '<circle cx="62" cy="30" r="12" fill="#fff" stroke="#55606b" stroke-width="2"/><circle cx="86" cy="32" r="10" fill="#fff" stroke="#55606b" stroke-width="2"/>'
+  + '<circle cx="64" cy="31" r="3.2" fill="#1d2430"/><circle cx="87" cy="33" r="2.8" fill="#1d2430"/>'
+  + '<g class="jaw"><ellipse cx="88" cy="58" rx="16" ry="18" fill="#7a3040" stroke="#5c6774" stroke-width="3"/><ellipse cx="88" cy="64" rx="9" ry="8" fill="#e98a9a"/></g>'
+  + '<path d="M50 54c4 6 4 12 0 16" stroke="#8b98a5" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function fishShow(v, n){
+  n = Math.max(1, n | 0);
+  if (fish){ fish.until = Math.min(fish.t + 9, fish.until + 1.5 * n); fish.count += n; if (v) fish.v = v; return; }   // a run of fish: a little longer, not forever
+  const el = document.createElement('div'); el.className = 'fish'; el.innerHTML = FISH_SVG; host.append(el);
+  const from = pos.x < W() / 2 ? -1 : 1;   // comes in from the near side, so あおちゃん runs the other way
+  fish = {el, t: 0, until: 5 + Math.min(3, (n - 1) * 1.5), v: v || null, count: n, x: from < 0 ? -size() : W() + size(), y: pos.y - size() * 0.5, dir: -from, sweatT: 0, leaving: false};
+  wake(); shakeT = 1; jump(1);
+  gao(pos.x, pos.y - size() * DOG_RATIO * 1.15, false, 'わわっ！');
+  enqueue({kind:'cmd', v: null, pri: 8, fixed: rnd(['わわっ！おさかなさんが追いかけてくるわん〜！', 'たすけてわん〜！びっくりしたおさかなさんだわん！', 'ひゃー！食べられちゃうわん〜！'])});
+  fleeNext();
+}
+function fleeNext(){
+  if (!fish) return;
+  fish.dir = -fish.dir || 1;
+  target.x = fish.dir > 0 ? W() - size() * 0.6 : size() * 0.6;
+  target.y = clamp(floorTop() + Math.random() * (floorBot() - floorTop()), floorTop(), floorBot());
+  mode = 'flee'; modeT = 99; dogEl.dataset.mode = 'flee'; dogEl.classList.add('run'); dogEl.classList.remove('walk', 'sit', 'sleeping');
+}
+function updateFish(dt){
+  if (!fish) return;
+  const e = fish; e.t += dt;
+  const s = size(), w = clamp(s * 0.75, 60, 420), P = rpos || pos;
+  if (!e.leaving && e.t >= e.until){
+    e.leaving = true; setMode('idle', 2.5); joy(2);
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: 'ふぅ…' + (who ? who + '、' : '') + 'びっくりした魚' + (n > 1 ? n + 'ひき' : '') + 'ありがとうわん！' + rnd(['ドキドキしたわん！', 'こわかったけど、たのしかったわん！'])});
+    setTimeout(()=>{ bigThanks(who, 'びっくりした魚 ありがとう！', n, '', 4.4); setMode('sit', 4); }, 600);
+  }
+  if (!e.leaving && mode !== 'flee') fleeNext();   // something else tried to stop the chase
+  // the fish follows just behind あおちゃん, bobbing, mouth open; when done it swims up and away
+  const behind = (vel.x >= 0 ? -1 : 1);
+  const tx = e.leaving ? e.x + (e.x < W() / 2 ? -1 : 1) * 600 * dt * 4 : P.x + behind * s * 0.95;
+  const ty = e.leaving ? e.y - 500 * dt : P.y - s * DOG_RATIO * 0.55 + Math.sin(e.t * 7) * s * 0.06;
+  const kf = 1 - Math.exp(-dt * (e.leaving ? 6 : 3.2));
+  const ox = e.x; e.x += (tx - e.x) * kf; e.y += (ty - e.y) * kf;
+  const fdir = e.x - ox >= 0 ? 1 : -1; e.face = e.face == null ? fdir : e.face + (fdir - e.face) * Math.min(1, dt * 6);
+  e.el.style.width = Math.round(w) + 'px'; e.el.style.height = Math.round(w * 100 / 120) + 'px';
+  e.el.style.transform = `translate3d(${(e.x - w / 2).toFixed(1)}px, ${(e.y - w * 0.42).toFixed(1)}px, 0) scale(${(Math.abs(e.face) < 0.08 ? 0.08 * Math.sign(e.face || 1) : e.face).toFixed(3)}, 1) rotate(${(Math.sin(e.t * 9) * 6).toFixed(1)}deg)`;
+  if (!e.leaving){
+    e.sweatT -= dt;
+    if (e.sweatT <= 0){ e.sweatT = 0.35; const d = document.createElement('div'); d.className = 'sweat'; d.textContent = '💦'; d.style.fontSize = Math.round(clamp(s * 0.12, 16, 70)) + 'px';
+      d.style.left = (P.x - (vel.x >= 0 ? 1 : -1) * s * 0.1) + 'px'; d.style.top = (P.y - s * DOG_RATIO * 1.05) + 'px'; d.style.setProperty('--dx', (-(vel.x >= 0 ? 1 : -1) * 30) + 'px'); host.append(d); setTimeout(()=>d.remove(), 850); }
+  }
+  if (e.leaving && (e.y < -w || e.x < -w * 2 || e.x > W() + w * 2)){ e.el.remove(); fish = null; }
+}
+// いちご大福: a gift whose name has one of these (?daifuku=… to change, ?daifuku=0 off) makes あおちゃん stop and eat one
+const DAIFUKU = String(Q.get('daifuku') || 'daifuku,大福,だいふく,ダイフク,mochi,もち,餅').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const isDaifuku = d => { if (!d || DAIFUKU.includes('0')) return false;
+  const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
+  return DAIFUKU.some(k => (n && n.includes(k)) || (id && id === k)); };
+let eat = null;   // the いちご大福 being eaten: {el, t, bites, more, v, count}
+const DF_BITES = [[16, 50, 15], [26, 31, 14], [24, 70, 15]];   // bite marks, on the side that faces あおちゃん
+let dfId = 0;
+function daifukuSvg(){
+  const id = 'dfm' + (++dfId);
+  return '<svg viewBox="0 0 100 92" aria-hidden="true"><defs><radialGradient id="' + id + 'g" cx="40%" cy="32%" r="72%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff3f6"/><stop offset="1" stop-color="#ffd3df"/></radialGradient>'
+    + '<mask id="' + id + '"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><g class="bites" fill="#000"></g></mask></defs>'
+    // inside, seen where it's bitten: sweet bean paste and a cut strawberry
+    + '<ellipse cx="50" cy="58" rx="39" ry="27" fill="#6e2f2b"/><path d="M50 36c-14 0-20 10-20 18 0 10 9 17 20 22 11-5 20-12 20-22 0-8-6-18-20-18z" fill="#e8344e"/><path d="M50 44c-7 0-10 5-10 10 0 5 4 9 10 12 6-3 10-7 10-12 0-5-3-10-10-10z" fill="#ffc1cb"/>'
+    + '<g mask="url(#' + id + ')"><ellipse cx="50" cy="58" rx="45" ry="32" fill="url(#' + id + 'g)" stroke="#f2bccb" stroke-width="1.6"/>'
+    + '<path d="M36 33c2-14 9-22 14-22s12 8 14 22c-5 3-23 3-28 0z" fill="#e8344e"/><path d="M41 22l1.6 1M50 15v1.6M58 22l-1.6 1M45 29l1 1.3M55 29l-1 1.3" stroke="#ffe08a" stroke-width="2.2" stroke-linecap="round"/>'
+    + '<path d="M40 14c4 3 7 3 10 0 3 3 6 3 10 0-2 5-6 7-10 6-4 1-8-1-10-6z" fill="#4caf50"/>'
+    + '<ellipse cx="34" cy="50" rx="9" ry="5" fill="#fff" opacity=".8"/><circle cx="66" cy="70" r="1.3" fill="#f6d9e0"/><circle cx="58" cy="78" r="1.1" fill="#f6d9e0"/><circle cx="74" cy="58" r="1.2" fill="#f6d9e0"/></g></svg>';
+}
+function daifukuEat(d, v, n){
+  n = Math.max(1, n | 0);
+  if (eat){ eat.more = Math.min(5, eat.more + n); eat.count += n; if (v) eat.v = v; berries(10); return; }   // a run of gifts: she keeps eating, one after another
+  const el = document.createElement('div'); el.className = 'daifuku'; el.innerHTML = daifukuSvg(); host.append(el);
+  eat = {el, t: 0, bites: 0, more: Math.min(5, n - 1), v: v || null, count: n, fly: 0.8};
+  bigThanks(v ? honor(v) + 'から' : '', '🍓いちご大福🍓', n, 'daifuku', 3.6); berries(26);
+  wake(); setMode('idle', 1); perkT = 2; wiggleT = 1; joy(2);
+}
+function mogu(x, y, text){
+  const el = document.createElement('div'); el.className = 'mogu'; el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.fontSize = Math.round(clamp(size() * 0.13, 18, 64)) + 'px';
+  host.append(el); setTimeout(()=>el.remove(), 950);
+}
+function updateDaifuku(dt){
+  if (!eat) return;
+  const e = eat; e.t += dt;
+  if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1);   // stands still while eating
+  const s = size(), w = clamp(s * 0.44, 46, 260), f = face > 0 ? 1 : -1, P = rpos || pos;
+  const mx = P.x + f * 0.33 * s + f * w * 0.3, my = P.y - s * DOG_RATIO * 0.5 + w * 0.12;
+  const sx = W() * 0.5, sy = tall() ? H() * 0.36 : H() * 0.1;
+  const p = clamp(e.t / e.fly, 0, 1), k = 1 - Math.pow(1 - p, 3);
+  const x = sx + (mx - sx) * k, y = sy + (my - sy) * k - Math.sin(p * Math.PI) * H() * 0.06;
+  const BT = [e.fly + 0.5, e.fly + 1.3, e.fly + 2.1], GULP = e.fly + 2.9, END = GULP + 0.4;
+  while (e.bites < 3 && e.t >= BT[e.bites]){
+    const [cx, cy, r] = DF_BITES[e.bites++];
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+    const g = e.el.querySelector('.bites'); if (g) g.append(c);
+    munchT = 0.75; wiggleT = 0.6;
+    mogu(mx, my - w * 0.6, ['もぐっ', 'もぐもぐ', 'あむっ'][e.bites - 1]);
+    for (let n = 0; n < 6; n++){ const cr = document.createElement('div'); cr.className = 'crumb'; cr.textContent = rnd(['✦', '・', '✧']); cr.style.color = rnd(['#fff', '#ffc1cb', '#ffffff']); cr.style.left = (mx - f * w * 0.3) + 'px'; cr.style.top = my + 'px'; const a = Math.random() * Math.PI; cr.style.setProperty('--dx', Math.cos(a) * 46 + 'px'); cr.style.setProperty('--dy', -Math.sin(a) * 34 + 24 + 'px'); host.append(cr); setTimeout(()=>cr.remove(), 800); }
+    if (e.bites === 2) hearts(3, true);
+  }
+  let sc = p < 1 ? 0.7 + 0.3 * k : 1 + Math.sin(e.t * 26) * 0.015 * (munchT > 0 ? 1 : 0);
+  if (e.t >= GULP) sc *= Math.max(0, 1 - (e.t - GULP) / 0.3);
+  e.el.style.width = e.el.style.height = Math.round(w) + 'px';
+  e.el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - w / 2).toFixed(1)}px, 0) scale(${(sc * (p < 1 ? 1 : -f)).toFixed(3)}, ${sc.toFixed(3)}) rotate(${(p < 1 ? Math.sin(e.t * 8) * 10 : 0).toFixed(1)}deg)`;
+  if (e.t >= GULP && !e.gulped){ e.gulped = true; munchT = 0.6; mogu(mx, my - w * 0.7, 'ごっくん'); }
+  if (e.t >= END){
+    if (e.more > 0){   // the next one is already here
+      e.more--; e.t = 0; e.bites = 0; e.gulped = false; e.fly = 0.5;
+      const g = e.el.querySelector('.bites'); if (g) g.innerHTML = '';
+      hearts(4, true); return;
+    }
+    e.el.remove(); eat = null;
+    hearts(e.count > 1 ? 16 : 10, true); joy(4); jump(1);
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    const tail = n > 1 ? rnd(['おなかいっぱいわん！', 'しあわせすぎるわん！']) : rnd(['おいしかったわん！', 'あまくてしあわせわん！', 'いちごが入ってたわん！']);
+    const line = (who ? who + '、' : '') + 'いちご大福' + (n > 1 ? n + 'こ' : '') + 'ありがとうわん！' + tail;
+    berries(30); setMode('sit', 4);   // turn to the viewers to say thank you
+    enqueue({kind:'gift', v: e.v, pri: 7, fixed: line, df: true});
+    bigThanks(who, 'いちご大福 ありがとう！', n, 'daifuku', 5.4);
+  }
+}
 function treat(d, v, c){
   const s = size(), el = document.createElement('div'); el.id = 'treat';
   const icon = typeof d.giftIcon === 'string' && /^https:\/\/[^\s"'<>()]+$/.test(d.giftIcon) ? d.giftIcon : '';
@@ -1715,13 +2029,14 @@ const ACT = {
     v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
     const gj = giftJa(d.giftName), graw = String(d.giftName || '').slice(0, 20);
     feed(v.name + 'さんから ' + (graw ? graw + (gj && gj !== graw ? '（' + gj + '）' : '') + ' ' + num(c) + 'コイン' : num(c) + 'コインのギフト'));   // the gift's name shows, so it can be set as a treat
-    const snack = isTreat(d);
-    if (snack) treat(d, v, c); else giftJoy(c);
+    const df = isDaifuku(d), dn = !df && isDonut(d), rs = !df && !dn && giftIs(ROSE, d), fs = !df && !dn && !rs && giftIs(FISH, d), snack = !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
+    if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
     joy(clamp(1.5 + Math.log10(c + 1), 1.5, 5)); if (isVip(v)) fawn(v);
     const waiting = queue.find(q=>q.kind === 'gift' && q.v === v && !q.fixed);
     const g = giftJa(d.giftName);
-    if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g) waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; }   // one thank-you for a run of gifts
-    else enqueue({kind:'gift', v, pri:6, coins:c, g});
+    if (df || dn || rs || fs){}   // いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
+    else if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g){ waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; waiting.n = 0; } else waiting.n = (waiting.n || 0) + gn; }   // one thank-you for a run of gifts
+    else enqueue({kind:'gift', v, pri:6, coins:c, g, n: gn});
     levelCheck(v, before);
     ownerCheck(v);
   },
@@ -1877,6 +2192,10 @@ const newJoin = () => { const n = NAMES[joinN % NAMES.length] + (joinN >= NAMES.
 [1,10,100].forEach(n=>$('t'+n).addEventListener('click', ()=>{ const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:n}); }));
 document.querySelectorAll('button.gift').forEach(b=>b.addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:+b.dataset.c}); }));
 $('ownerReset').addEventListener('click', ()=>act('owner_reset', {}));
+$('dfTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:10, giftName:'いちご大福'}); });
+$('dnTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:30, giftName:'Doughnut'}); });
+$('rsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'Rose'}); });
+$('fsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'びっくりした魚'}); });
 $('j1').addEventListener('click', newJoin);
 $('j5').addEventListener('click', ()=>{ for (let i=0;i<5;i++) setTimeout(newJoin, i * 200); });
 $('cm').addEventListener('click', ()=>{ const [id,nm] = pick(); act('comment', {userId:id, nickname:nm, text:rnd(LINES)}); });

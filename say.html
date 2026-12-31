@@ -31,6 +31,13 @@
 <p>TikTok のバトルが始まると、ふつうは自動で戦闘モードになります。ならないときは、ここで切りかえます。</p>
 <div style="display:flex;gap:8px"><button id="bOn" style="flex:1;background:#ff3b3b;color:#fff">🔥 バトル開始</button><button id="bOff" style="flex:1;background:#fff;color:#a33">バトル終了</button></div>
 <div id="bState" style="font-size:13px"></div>
+<h1 style="margin-top:6px">ためし</h1>
+<p>押すと配信に映ります。コインやなつき度は数えません。</p>
+<button id="dfTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🍓 いちご大福を食べる</button>
+<button id="dnTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🍩 ドーナツでガオー</button>
+<button id="rsTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🌹 バラをどうぞ</button>
+<button id="fsTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🐟 びっくりした魚に追いかけられる</button>
+<button id="thTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🎁 ギフトのお礼（テストさん・バラ×5）</button>
 <script>
 {
   // Sends today's lines to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
@@ -48,6 +55,11 @@
   if (chan) chan.onmessage = ev => { const m = ev.data || {}; if (m.type === 'say-here') lastSeen = Date.now(); if (m.type === 'battle-state'){ bOn = !!m.on; $('bState').textContent = bOn ? 'いま: 戦闘モード' : 'いま: ふつう'; } };
   $('bOn').onclick = () => send({type: 'battle-set', on: true});
   $('bOff').onclick = () => send({type: 'battle-set', on: false});
+  $('dfTest').onclick = () => send({type: 'daifuku-test'});
+  $('dnTest').onclick = () => send({type: 'donut-test'});
+  $('thTest').onclick = () => send({type: 'thanks-test'});
+  $('rsTest').onclick = () => send({type: 'rose-test'});
+  $('fsTest').onclick = () => send({type: 'fish-test'});
   const show = () => { const el = $('state');
     if (!chan){ el.className = 'ng'; el.textContent = 'このブラウザでは使えません'; return; }
     if (Date.now() - lastSeen > 5000){ el.className = 'ng'; el.textContent = 'あおちゃんが見つかりません。OBS であおちゃんのソースが動いているか、同じ GitHub Pages から開いているか確かめてください'; }

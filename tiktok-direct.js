@@ -31,9 +31,10 @@
       const giftType = d.giftType ?? g.giftType ?? g.type;
       if (giftType === 1 && !d.repeatEnd) return null;   // a streak counts once, on its last event
       const per = num(d.diamondCount ?? g.diamondCount ?? g.diamond_count ?? (d.extendedGiftInfo && d.extendedGiftInfo.diamond_count));
-      const coins = Math.floor(per * Math.max(1, num(d.repeatCount ?? d.comboCount ?? 1)));
+      const count = Math.max(1, Math.floor(num(d.repeatCount ?? d.comboCount ?? 1)));
+      const coins = Math.floor(per * count);
       const giftIcon = firstHttps(d.giftPictureUrl, g.giftPictureUrl, g.image && (g.image.urlList || g.image.url || g.image.url_list), g.icon && (g.icon.urlList || g.icon.url_list));
-      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || '').slice(0, 30), giftId: String(d.giftId ?? g.id ?? '').slice(0, 20), giftIcon} : null;
+      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || '').slice(0, 30), giftId: String(d.giftId ?? g.id ?? '').slice(0, 20), giftIcon, count} : null;
     }
     if (kind === 'chat') { const text = String(d.comment ?? d.content ?? '').slice(0, 100); return text ? {type: 'comment', ...w, text} : null; }
     if (kind === 'member') return {type: 'join', ...w};
