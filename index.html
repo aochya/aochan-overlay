@@ -872,9 +872,9 @@ function stamp(text, who){   // a big label over あおちゃん: who asked, and
 const INVITE = clamp(parseFloat(Q.get('invite') ?? '50') || 0, 0, 600);
 let lastInvite = -1e9;
 const INVITES = [   // Dec 31 (user): the call-out is only this now
-  ['いちご大福集めてるワン！', '']
+  ['2027集めてるワン！', '']
 ];
-const PLATE = Q.get('plate') === '0' ? '' : String(Q.get('plate') || 'いちご大福集めてるワン！').slice(0, 30);
+const PLATE = Q.get('plate') === '0' ? '' : String(Q.get('plate') || '2027集めてるワン！').slice(0, 30);
 let plateEl = null;
 function placePlate(s){
   if (!PLATE) return;
