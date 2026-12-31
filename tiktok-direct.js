@@ -39,7 +39,7 @@
       const count = Math.max(1, Math.floor(num(d.repeatCount ?? d.comboCount ?? 1)));
       const coins = Math.floor(per * count);
       const giftIcon = firstHttps(d.giftPictureUrl, g.giftPictureUrl, g.image && (g.image.urlList || g.image.url || g.image.url_list), g.icon && (g.icon.urlList || g.icon.url_list));
-      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || '').slice(0, 30), giftId: String(d.giftId ?? g.id ?? '').slice(0, 20), giftIcon, count} : null;
+      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || (d.extendedGiftInfo && d.extendedGiftInfo.name) || g.describe || '').slice(0, 30), giftId: String(d.giftId ?? g.id ?? '').slice(0, 20), giftIcon, count} : null;
     }
     if (kind === 'chat') { const text = String(d.comment ?? d.content ?? '').slice(0, 100); return text ? {type: 'comment', ...w, text} : null; }
     if (kind === 'member') return {type: 'join', ...w};
@@ -66,7 +66,25 @@
       return {url: 'ws://localhost:' + port + '/'};
     }
     function retry(ms){ if (stopped) return; clearTimeout(timer); timer = setTimeout(open, ms ?? wait); wait = Math.min(60000, wait * 2); }
-    function emit(kind, d){ try { const e = normalize(kind, d); if (e) onEvent(e); } catch (err) { console.warn(err); } }
+    function fire(kind, d){ try { const e = normalize(kind, d); if (e) onEvent(e); } catch (err) { console.warn(err); } }
+    // a gift streak counts once, on its last event; if that last event never comes, the streak counts 6 s after its latest event
+    const streaks = new Map();
+    function emit(kind, d){
+      try {
+        if (kind === 'gift' && d && typeof d === 'object'){
+          const g = d.giftDetails || d.gift || {};
+          if ((d.giftType ?? g.giftType ?? g.type) === 1){
+            const key = String(who(d).userId || '') + ':' + String(d.giftId ?? g.id ?? '') + ':' + String(d.groupId ?? '');
+            const p = streaks.get(key); if (p) clearTimeout(p.t);
+            const rc = num(d.repeatCount ?? d.comboCount ?? 1);
+            if (p && p.done && rc >= p.n){ if (d.repeatEnd) streaks.delete(key); return; }   // the late last event of a streak already counted
+            if (!d.repeatEnd){ streaks.set(key, {t: setTimeout(() => { streaks.set(key, {done: true, n: rc, t: setTimeout(() => streaks.delete(key), 20000)}); fire(kind, {...d, repeatEnd: true}); }, 6000)}); return; }
+            streaks.delete(key);
+          }
+        }
+      } catch (err) { console.warn(err); }
+      fire(kind, d);
+    }
     function open(){
       const u = url(); if (u.error){ onStatus('error', u.error); return; }
       onStatus('connecting');

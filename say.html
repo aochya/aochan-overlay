@@ -44,6 +44,11 @@
 <button id="omTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🧧 お守りでおみくじ</button>
 <button id="ggTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">👴 GGでおじいちゃんがなでなで</button>
 <button id="thTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🎁 ギフトのお礼（テストさん・バラ×5）</button>
+<h1 style="margin-top:6px">おみくじにするギフト</h1>
+<p>届いたギフトがここに出ます。お守りが届いたのにおみくじが出ないときは、そのギフトの「おみくじにする」を押すと、次からおみくじになります。</p>
+<div id="seen" style="display:flex;flex-direction:column;gap:6px;font-size:14px"><span style="opacity:.7">まだギフトは届いていません</span></div>
+<div id="kujiNow" style="font-size:13px"></div>
+<button id="kujiClear" style="background:#fff;color:#a33;font-size:14px;padding:8px" hidden>おみくじにしたギフトを全部もとにもどす</button>
 <script>
 {
   // Sends today's lines to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
@@ -58,7 +63,24 @@
   $('save').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); $('save').textContent = '送りました（' + v.lines.length + '行）'; setTimeout(() => $('save').textContent = '保存して、あおちゃんに送る', 1600); };
   $('now').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); send({type: 'say-now'}); };
   let bOn = null;
-  if (chan) chan.onmessage = ev => { const m = ev.data || {}; if (m.type === 'say-here') lastSeen = Date.now(); if (m.type === 'battle-state'){ bOn = !!m.on; $('bState').textContent = bOn ? 'いま: 戦闘モード' : 'いま: ふつう'; } };
+  if (chan) chan.onmessage = ev => { const m = ev.data || {}; if (m.type === 'say-here') lastSeen = Date.now(); if (m.type === 'gift-list') seenShow(m); if (m.type === 'battle-state'){ bOn = !!m.on; $('bState').textContent = bOn ? 'いま: 戦闘モード' : 'いま: ふつう'; } };
+  let seenKey = '';
+  function seenShow(m){
+    const seen = Array.isArray(m.seen) ? m.seen : [], kuji = Array.isArray(m.kuji) ? m.kuji : [];
+    const k = JSON.stringify([seen.map(g => [g.name, g.id, g.kuji, g.at]), kuji]); if (k === seenKey) return; seenKey = k;
+    const box = $('seen'); box.textContent = '';
+    if (!seen.length){ const e = document.createElement('span'); e.style.opacity = '.7'; e.textContent = 'まだギフトは届いていません'; box.append(e); }
+    seen.forEach(g => {
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px';
+      const t = document.createElement('span'); t.style.flex = '1'; t.textContent = (g.name || '(名前なし)') + '  ' + (g.coins || 0) + 'コイン' + (g.id ? '  (id ' + g.id + ')' : ''); row.append(t);
+      if (g.kuji){ const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = '🧧おみくじ'; row.append(ok); }
+      else { const b = document.createElement('button'); b.textContent = 'おみくじにする'; b.style.cssText = 'font-size:13px;padding:6px 10px;background:#ffd84d;color:#7a3b00'; b.onclick = () => send({type: 'kuji-bind', name: g.name, id: g.id}); row.append(b); }
+      box.append(row);
+    });
+    $('kujiNow').textContent = kuji.length ? 'おみくじにしたギフト: ' + kuji.map(x => x.name || ('id ' + x.id)).join('、') : '';
+    $('kujiClear').hidden = !kuji.length;
+  }
+  $('kujiClear').onclick = () => send({type: 'kuji-clear'});
   $('bOn').onclick = () => send({type: 'battle-set', on: true});
   $('bOff').onclick = () => send({type: 'battle-set', on: false});
   $('dfTest').onclick = () => send({type: 'daifuku-test'});
