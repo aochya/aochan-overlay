@@ -27,6 +27,10 @@
 <button id="save">保存して、あおちゃんに送る</button>
 <button id="now">いますぐ1つ言ってもらう</button>
 <div id="state">あおちゃんをさがしています…</div>
+<h1 style="margin-top:6px">バトルモード</h1>
+<p>TikTok のバトルが始まると、ふつうは自動で戦闘モードになります。ならないときは、ここで切りかえます。</p>
+<div style="display:flex;gap:8px"><button id="bOn" style="flex:1;background:#ff3b3b;color:#fff">🔥 バトル開始</button><button id="bOff" style="flex:1;background:#fff;color:#a33">バトル終了</button></div>
+<div id="bState" style="font-size:13px"></div>
 <script>
 {
   // Sends today's lines to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
@@ -40,7 +44,10 @@
   const send = m => { try { chan && chan.postMessage(m); } catch {} };
   $('save').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); $('save').textContent = '送りました（' + v.lines.length + '行）'; setTimeout(() => $('save').textContent = '保存して、あおちゃんに送る', 1600); };
   $('now').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); send({type: 'say-now'}); };
-  if (chan) chan.onmessage = ev => { if (ev.data && ev.data.type === 'say-here') lastSeen = Date.now(); };
+  let bOn = null;
+  if (chan) chan.onmessage = ev => { const m = ev.data || {}; if (m.type === 'say-here') lastSeen = Date.now(); if (m.type === 'battle-state'){ bOn = !!m.on; $('bState').textContent = bOn ? 'いま: 戦闘モード' : 'いま: ふつう'; } };
+  $('bOn').onclick = () => send({type: 'battle-set', on: true});
+  $('bOff').onclick = () => send({type: 'battle-set', on: false});
   const show = () => { const el = $('state');
     if (!chan){ el.className = 'ng'; el.textContent = 'このブラウザでは使えません'; return; }
     if (Date.now() - lastSeen > 5000){ el.className = 'ng'; el.textContent = 'あおちゃんが見つかりません。OBS であおちゃんのソースが動いているか、同じ GitHub Pages から開いているか確かめてください'; }

@@ -18,6 +18,12 @@
   // one event from either source, already reduced to a kind and its data
   function normalize(kind, d){
     if (!d || typeof d !== 'object') return null;
+    if (kind === 'battle' || kind === 'armies'){
+      // a LIVE battle (match): its start, and its score updates while it runs; a status of 2 or more, or an end flag, means it ended
+      const st = num(d.battleStatus ?? d.status ?? (d.battleSetting && d.battleSetting.battleStatus));
+      const ended = st >= 2 || d.action === 'end' || d.battleEnd === true;
+      return {type: 'battle', state: ended ? 'end' : kind === 'battle' ? 'start' : 'tick'};
+    }
     const w = who(d); if (!w.userId) return null;
     if (kind === 'like') return {type: 'like', ...w, likeCount: Math.max(1, Math.floor(num(d.likeCount ?? d.count ?? 1)))};
     if (kind === 'gift'){
@@ -26,7 +32,8 @@
       if (giftType === 1 && !d.repeatEnd) return null;   // a streak counts once, on its last event
       const per = num(d.diamondCount ?? g.diamondCount ?? g.diamond_count ?? (d.extendedGiftInfo && d.extendedGiftInfo.diamond_count));
       const coins = Math.floor(per * Math.max(1, num(d.repeatCount ?? d.comboCount ?? 1)));
-      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || '').slice(0, 30)} : null;
+      const giftIcon = firstHttps(d.giftPictureUrl, g.giftPictureUrl, g.image && (g.image.urlList || g.image.url || g.image.url_list), g.icon && (g.icon.urlList || g.icon.url_list));
+      return coins > 0 ? {type: 'gift', ...w, coins, giftName: String(d.giftName || g.giftName || g.name || '').slice(0, 30), giftId: String(d.giftId ?? g.id ?? '').slice(0, 20), giftIcon} : null;
     }
     if (kind === 'chat') { const text = String(d.comment ?? d.content ?? '').slice(0, 100); return text ? {type: 'comment', ...w, text} : null; }
     if (kind === 'member') return {type: 'join', ...w};
@@ -35,8 +42,8 @@
     if (kind === 'social'){ const t = String(d.displayType || d.label || ''); return /follow/i.test(t) ? {type: 'follow', ...w} : /share/i.test(t) ? {type: 'share', ...w} : null; }
     return null;
   }
-  const EULER_TYPES = {WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastChatMessage: 'chat', WebcastMemberMessage: 'member', WebcastSocialMessage: 'social'};
-  const TF_TYPES = {gift: 'gift', like: 'like', chat: 'chat', member: 'member', follow: 'follow', share: 'share', social: 'social'};
+  const EULER_TYPES = {WebcastLinkMicBattle: 'battle', WebcastLinkMicArmies: 'armies', WebcastGiftMessage: 'gift', WebcastLikeMessage: 'like', WebcastChatMessage: 'chat', WebcastMemberMessage: 'member', WebcastSocialMessage: 'social'};
+  const TF_TYPES = {linkMicBattle: 'battle', linkMicArmies: 'armies', gift: 'gift', like: 'like', chat: 'chat', member: 'member', follow: 'follow', share: 'share', social: 'social'};
   const okUser = u => /^[a-z0-9._]{2,24}$/.test(u);
   const okKey = k => /^[A-Za-z0-9_\-.:=+/]{8,300}$/.test(k);
 
