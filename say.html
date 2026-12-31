@@ -40,6 +40,7 @@
 <button id="nyTest" style="background:#ffd84d;color:#b3001b;font-size:15px;padding:10px">🎉 2027でクラッカー・あけおめー</button>
 <button id="drTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🎎 だるまに目を入れる</button>
 <button id="crTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🍪 キャロルクッキーが歌う</button>
+<button id="icTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🍦 ふせしてソフトクリームをペロペロ</button>
 <button id="ggTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">👴 GGでおじいちゃんがなでなで</button>
 <button id="thTest" style="background:#fff;color:#b8466a;font-size:15px;padding:10px">🎁 ギフトのお礼（テストさん・バラ×5）</button>
 <script>
@@ -68,6 +69,7 @@
   $('nyTest').onclick = () => send({type: 'ny-test'});
   $('drTest').onclick = () => send({type: 'daruma-test'});
   $('crTest').onclick = () => send({type: 'carol-test'});
+  $('icTest').onclick = () => send({type: 'ice-test'});
   const show = () => { const el = $('state');
     if (!chan){ el.className = 'ng'; el.textContent = 'このブラウザでは使えません'; return; }
     if (Date.now() - lastSeen > 5000){ el.className = 'ng'; el.textContent = 'あおちゃんが見つかりません。OBS であおちゃんのソースが動いているか、同じ GitHub Pages から開いているか確かめてください'; }
