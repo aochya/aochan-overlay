@@ -166,6 +166,13 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes gbob{to{transform:translateY(-2%)}}
 .yoshi{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#5a3a1a;background:#fff;border:3px solid #e8c9a0;border-radius:18px;padding:.15em .55em;white-space:nowrap;transform:translate(-50%,-100%);animation:yoshi 1.4s ease-out forwards}
 @keyframes yoshi{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.08}25%,80%{scale:1;opacity:1}100%{opacity:0}}
+.cracker{position:absolute;z-index:9;pointer-events:none;transform-origin:50% 90%}
+.cracker svg{width:100%;height:100%;display:block;overflow:visible}
+.cracker.pop{animation:cpop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes cpop{0%{scale:1}30%{scale:1.25 .8}60%{scale:.92 1.12}100%{scale:1}}
+.conf{position:absolute;z-index:9;pointer-events:none;border-radius:2px;animation:conf cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0)}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.gthanks.ny{background:linear-gradient(135deg,#ff3b5c,#ffb703 50%,#ff3b5c);box-shadow:0 0 0 6px #ffd84d,0 0 50px rgba(255,200,60,.95);font-size:1.25em}
 .gao{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#ffdd55;white-space:nowrap;letter-spacing:.04em;-webkit-text-stroke:.06em #b3471b;paint-order:stroke;text-shadow:0 .08em 0 #7a2a0a,0 0 .3em rgba(255,150,40,.9);animation:gao 1.3s ease-out forwards}
 @keyframes gao{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}40%,52%,64%{translate:4px 0}46%,58%{translate:-4px 0}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
 @keyframes berry{to{transform:translateY(var(--fall)) rotate(var(--rot));opacity:.9}}
@@ -271,7 +278,7 @@ body.noboard #board{display:none}
         <button id="t1">+1タップ</button><button id="t10">+10タップ</button><button id="t100">+100タップ</button>
       </div>
       <div class="row">
-        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ggTest">GG</button><button id="ownerReset" class="alt">飼い主をリセット</button>
+        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ggTest">GG</button><button id="nyTest">2027</button><button id="ownerReset" class="alt">飼い主をリセット</button>
       </div>
       <div class="row">
         <button id="j1" class="alt">1人入室</button><button id="j5" class="alt">5人入室</button><button id="cm" class="alt">ランダムなコメント</button>
@@ -823,6 +830,7 @@ if (sayChan) sayChan.onmessage = ev => {
   else if (m.type === 'rose-test') roseShow(null, 1);
   else if (m.type === 'fish-test') fishShow(null, 1);
   else if (m.type === 'gg-test') ggShow(null, 1);
+  else if (m.type === 'ny-test') nyShow(null, 1);
   else if (m.type === 'thanks-test') giftCall({v: {name: 'テスト', coins: 0, taps: 0}, g: 'バラ', n: 5});
   if (m.type === 'say-ping') sayChan.postMessage({type: 'battle-state', on: battleOn});
 };
@@ -1078,7 +1086,7 @@ function tick(now){
   runFrame += dt;
   showPoseImage();
   placeBubble(s, jumpY);
-  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updatePals(dt);
+  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
 }
@@ -1817,6 +1825,55 @@ function updateGramps(dt){
   e.el.style.width = Math.round(gw) + 'px'; e.el.style.height = Math.round(gh) + 'px';
   e.el.style.transform = `translate3d(${(e.x - gw / 2).toFixed(1)}px, ${(P.y - gh).toFixed(1)}px, 0) scaleX(${look < 0 ? 1 : -1})`;
 }
+// 2027: a gift whose name has "2027" (?ny=… to change, ?ny=0 off): party crackers go off and あおちゃん shouts あけおめー！
+const NY = String(Q.get('ny') || '2027').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+let ny = null;
+const CRACKER_SVG = '<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 78L8 14h44z" fill="#ffd84d" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/>'
+  + '<path d="M13 28h34M18 44h24M23 60h14" stroke="#ff4f6d" stroke-width="5"/><path d="M16 36h28M21 52h18" stroke="#4fc3ff" stroke-width="3"/>'
+  + '<ellipse cx="30" cy="14" rx="22" ry="5" fill="#fff3b0" stroke="#e0a400" stroke-width="2"/><circle cx="24" cy="22" r="1.6" fill="#fff"/><circle cx="38" cy="34" r="1.4" fill="#fff"/></svg>';
+function confetti(x, y, ang, n){
+  const COL = ['#ff4f6d', '#ffd84d', '#4fc3ff', '#7be36b', '#c99bff', '#ff9f43', '#fff'];
+  const k = clamp(size() / 230, 0.8, 2.6);
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('div'); c.className = 'conf'; const strm = Math.random() < 0.18;
+    c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.background = rnd(COL);
+    c.style.width = ((strm ? 4 : 8 + Math.random() * 6) * k) + 'px'; c.style.height = ((strm ? 28 + Math.random() * 20 : 5 + Math.random() * 5) * k) + 'px';
+    const a = ang + (Math.random() - 0.5) * 1.1, sp = H() * (0.25 + Math.random() * 0.4);
+    c.style.setProperty('--dx', (Math.cos(a) * sp) + 'px'); c.style.setProperty('--dy', (Math.sin(a) * sp + H() * 0.25) + 'px'); c.style.setProperty('--rot', (Math.random() * 1440 - 720) + 'deg');
+    const d = 1.6 + Math.random() * 1.4; c.style.animationDuration = d + 's';
+    host.append(c); setTimeout(()=>c.remove(), (d + 0.1) * 1000);
+  }
+}
+function nyShow(v, n){
+  n = Math.max(1, n | 0);
+  if (ny){ ny.more = Math.min(3, ny.more + n); ny.count += n; if (v) ny.v = v; return; }
+  const s = size(), cw = clamp(s * 0.55, 60, 300);
+  const els = [-1, 1].map(side => { const el = document.createElement('div'); el.className = 'cracker'; el.innerHTML = CRACKER_SVG;
+    Object.assign(el.style, {width: cw + 'px', height: (cw * 80 / 60) + 'px', left: (side < 0 ? W() * 0.04 : W() * 0.96 - cw) + 'px', top: (H() * (tall() ? 0.7 : 0.6)) + 'px', transform: 'rotate(' + (side < 0 ? 28 : -28) + 'deg)'});
+    host.append(el); return el; });
+  ny = {els, t: 0, pops: 0, more: Math.min(3, n - 1), v: v || null, count: n};
+  wake(); joy(4);
+}
+function updateNy(dt){
+  if (!ny) return;
+  const e = ny; e.t += dt;
+  if (e.pops === 0 && e.t >= 0.5){
+    e.pops = 1;
+    e.els.forEach((el, i) => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      const r = el.getBoundingClientRect(), hr = host.getBoundingClientRect(), side = i ? 1 : -1;
+      confetti(r.left - hr.left + r.width * (side < 0 ? 0.75 : 0.25), r.top - hr.top + r.height * 0.1, side < 0 ? -1.05 : -2.1, 70); });
+    gao(W() / 2, H() * (tall() ? 0.42 : 0.3), true, 'パーン！');
+    bigThanks('🎉 2027 🎉', 'あけおめー！', 1, 'ny', 4.2);
+    setMode('dance', 3); jump(3); hearts(16, true);
+    enqueue({kind:'cmd', v: null, pri: 9, fixed: rnd(['あけおめーだわん！ことしもよろしくわん！', 'あけましておめでとうだわん！2027年もよろしくわん！', 'あけおめー！ことしもいっぱいあそぼうわん！'])});
+  }
+  if (e.pops === 1 && e.more > 0 && e.t >= 1.8){ e.more--; e.t = 0.2; e.pops = 0; return; }   // another 2027: another pop
+  if (e.t >= 4.6){
+    e.els.forEach(el => el.remove()); ny = null;
+    const n = e.count, who = e.v ? honor(e.v) : '';
+    if (who){ setMode('sit', 4.5); enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: who + '、2027' + (n > 1 ? 'を' + n + 'こも' : '') + 'ありがとうわん！ことしもよろしくわん！'}); bigThanks(who, '2027 ありがとう！', n, '', 4.4); }
+  }
+}
 // びっくりした魚: a gift whose name has one of these (?fish=… to change, ?fish=0 off): a wide-eyed fish chases あおちゃん round the screen
 let fish = null;
 const FISH_SVG = '<svg viewBox="0 0 120 100" aria-hidden="true">'
@@ -2103,12 +2160,12 @@ const ACT = {
     v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
     const gj = giftJa(d.giftName), graw = String(d.giftName || '').slice(0, 20);
     feed(v.name + 'さんから ' + (graw ? graw + (gj && gj !== graw ? '（' + gj + '）' : '') + ' ' + num(c) + 'コイン' : num(c) + 'コインのギフト'));   // the gift's name shows, so it can be set as a treat
-    const gg = isGG(d), df = !gg && isDaifuku(d), dn = !gg && !df && isDonut(d), rs = !gg && !df && !dn && giftIs(ROSE, d), fs = !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
-    if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
+    const nyg = giftIs(NY, d), gg = !nyg && isGG(d), df = !nyg && !gg && isDaifuku(d), dn = !nyg && !gg && !df && isDonut(d), rs = !nyg && !gg && !df && !dn && giftIs(ROSE, d), fs = !nyg && !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !nyg && !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
+    if (nyg) nyShow(v, gn); else if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
     joy(clamp(1.5 + Math.log10(c + 1), 1.5, 5)); if (isVip(v)) fawn(v);
     const waiting = queue.find(q=>q.kind === 'gift' && q.v === v && !q.fixed);
     const g = giftJa(d.giftName);
-    if (gg || df || dn || rs || fs){}   // GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
+    if (nyg || gg || df || dn || rs || fs){}   // 2027 / GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
     else if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g){ waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; waiting.n = 0; } else waiting.n = (waiting.n || 0) + gn; }   // one thank-you for a run of gifts
     else enqueue({kind:'gift', v, pri:6, coins:c, g, n: gn});
     levelCheck(v, before);
@@ -2269,6 +2326,7 @@ $('ownerReset').addEventListener('click', ()=>act('owner_reset', {}));
 $('dfTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:10, giftName:'いちご大福'}); });
 $('dnTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:30, giftName:'Doughnut'}); });
 $('rsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'Rose'}); });
+$('nyTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:27, giftName:'2027'}); });
 $('ggTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'GG'}); });
 $('fsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'びっくりした魚'}); });
 $('j1').addEventListener('click', newJoin);
