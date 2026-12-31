@@ -221,6 +221,8 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes slipIn{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
 @keyframes slipOut{to{transform:translate(-50%,-80%) scale(.6);opacity:0}}
 @keyframes slipGlow{to{box-shadow:0 0 0 8px #ffd84d,0 0 60px rgba(255,210,60,.95)}}
+.plate{position:absolute;left:0;top:0;z-index:6;pointer-events:none;font-weight:900;color:#fff;white-space:nowrap;background:linear-gradient(135deg,#ff6f91,#ffa8bd);border:3px solid #fff;border-radius:999px;padding:.12em .7em .18em;box-shadow:0 3px 8px rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(150,30,60,.5);will-change:transform}
+#giftlog{position:absolute;left:8px;bottom:8px;z-index:20;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre}
 .gao{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#ffdd55;white-space:nowrap;letter-spacing:.04em;-webkit-text-stroke:.06em #b3471b;paint-order:stroke;text-shadow:0 .08em 0 #7a2a0a,0 0 .3em rgba(255,150,40,.9);animation:gao 1.3s ease-out forwards}
 @keyframes gao{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}40%,52%,64%{translate:4px 0}46%,58%{translate:-4px 0}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
 @keyframes berry{to{transform:translateY(var(--fall)) rotate(var(--rot));opacity:.9}}
@@ -865,17 +867,28 @@ function stamp(text, who){   // a big label over あおちゃん: who asked, and
   setTimeout(()=>st.remove(), 2300);
 }
 // nothing happening for a while: あおちゃん calls out to newcomers, big (?invite=seconds of quiet, 0 = off)
-const INVITE = clamp(parseFloat(Q.get('invite') ?? '60') || 0, 0, 600);
+// Dec 31: every INVITE seconds whatever else is going on (taps never stop on a live), unless あおちゃん is talking or in a gift show (?invite=50, 0 = off)
+const INVITE = clamp(parseFloat(Q.get('invite') ?? '50') || 0, 0, 600);
 let lastInvite = -1e9;
 const INVITES = [   // Dec 31 (user): the call-out is only this now
   ['いちご大福集めてるワン！', '']
 ];
+const PLATE = Q.get('plate') === '0' ? '' : String(Q.get('plate') || 'いちご大福集めてるワン！').slice(0, 30);
+let plateEl = null;
+function placePlate(s){
+  if (!PLATE) return;
+  if (!plateEl){ plateEl = document.createElement('div'); plateEl.className = 'plate'; plateEl.textContent = PLATE; host.append(plateEl); }
+  const P = rpos || pos, half = (plateEl.offsetWidth || 100) / 2 + 6;
+  plateEl.style.fontSize = Math.round(clamp(s * 0.085, 13, 40)) + 'px';
+  plateEl.style.transform = `translate3d(${clamp(P.x, half, Math.max(half, W() - half)).toFixed(1)}px, ${(P.y - s * DOG_RATIO * 1.02 - jumpY).toFixed(1)}px, 0) translate(-50%, -100%)`;
+}
+const showBusy = () => !!(eat || donut || rose || fish || gramps || ny || daruma || carol || ice || kuji);
 function inviteTick(now){
-  if (!INVITE || talking || now - lastEvent < INVITE * 1000 || now - lastInvite < Math.max(INVITE * 2, 150) * 1000) return;
+  if (!INVITE || talking || busy || queue.length || showBusy() || now - lastInvite < INVITE * 1000) return;
   lastInvite = now;
   const [big, sub] = rnd(INVITES).map(x => x.replace(/\{me\}/g, me()));
   if (mode === 'sleep') setMode('idle', 1.5);
-  setMode('idle', 3); jump(2); wiggleT = 2; joy(2.5); hearts(10);
+  if (!MOVING.has(mode)) setMode('idle', 3); jump(2); wiggleT = 2; joy(2.5); hearts(10);
   banner(big, sub);
   enqueue({kind:'cmd', v:null, pri:2, fixed: big});   // said out loud too
   lastEvent = now;   // being awake counts as something happening, so the dog does not fall asleep right after
@@ -1160,6 +1173,7 @@ function tick(now){
   runFrame += dt;
   showPoseImage();
   placeBubble(s, jumpY);
+  placePlate(s);
   updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updateDaruma(dt); updateCarol(dt); updateIce(dt); updateKuji(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
@@ -1496,6 +1510,80 @@ function fill(tpl, v){
   const l = lvOf(v);
   return tpl.replace(/\{n\}/g, v ? callName(v, l) : '').replace(/\{me\}/g, me()).replace(/\{lv\}/g, LEVELS[l].name);
 }
+// more lines for comments (Dec 31): [polite, casual, close], added to the ones above
+const T3 = {
+  comment: [
+    ['{n}、コメントうれしいですわん！', '{n}、読みましたわん！ありがとうございますわん', '{n}、そうなんですね〜わん', '{n}のお話、もっと聞きたいですわん'],
+    ['{n}、それいいわん！', '{n}、うんうん、わかるわん', '{n}、コメントでしっぽぶんぶんわん！', '{n}、なになに？もっと教えてわん', '{n}の言うこと、ぜんぶ聞いてるわん'],
+    ['{n}〜！コメントくれるの待ってたわん！', '{n}の声（コメント）、すぐわかるわん！', '{n}がいると、配信がもっと楽しいわん', '{n}、ずっとここにいてほしいわん']
+  ],
+  greet: [
+    ['{n}、{hi}わん！来てくれてうれしいですわん', '{n}、{hi}ですわん！ゆっくりしていってくださいわん', '{n}、{hi}わん！きょうもよろしくおねがいしますわん', '{hi}、{n}！お会いできてうれしいですわん'],
+    ['{n}、{hi}わん！元気だったわん？', '{n}、{hi}〜！きょうも来てくれたわん！', '{hi}わん！{n}、まってたわん', '{n}、{hi}！いっしょにあそぼわん'],
+    ['{n}〜！{hi}！とびついちゃうわん！', '{n}、{hi}！きょうも会えてしあわせわん', '{hi}！{n}の顔（アイコン）見ると元気でるわん', '{n}、{hi}！ぎゅーってしたいわん']
+  ],
+  first: [
+    ['{n}、はじめましてですわん！あおちゃんですわん', '初見さん、いらっしゃいませですわん！タップしてくれるとうれしいですわん', '{n}、来てくれてありがとうございますわん！ゆっくりしていってくださいわん', '{n}、はじめましてわん！コメントでおすわりって言ってみてくださいわん'],
+    ['{n}、はじめましてわん！なかよくしてわん', '初見さんだわん！うれしいわん', '{n}、ようこそわん！タップでなでなでしてわん', '{n}、また来てくれたらうれしいわん'],
+    ['{n}、はじめましてなのに、もうすきわん！', '{n}、今日からおともだちわん！', '{n}、ずっと待ってた気がするわん！', '{n}、これからもよろしくわん！']
+  ],
+  cute: [
+    ['{n}、ありがとうございますわん！てれちゃいますわん', 'かわいいって言われると、しっぽがゆれますわん', '{n}、うれしいですわん…えへへ', '{n}にほめられて、きょうはいい日ですわん'],
+    ['もっと言ってほしいわん！', 'えへへ、{n}もかわいいわん', '{n}、てれるわん〜', 'かわいいって言われたから、くるっとまわるわん！'],
+    ['{n}に言われるのが一番うれしいわん！', '{n}、だいすきわん！', '{n}のほうがかわいいもんわん', '{n}、ずっとそう言っててほしいわん']
+  ],
+  bye: [
+    ['{n}、ありがとうございましたわん！またきてくださいわん', '{n}、おやすみなさいわん', '{n}、気をつけてくださいわん', '{n}、また会えるのを楽しみにしてますわん'],
+    ['{n}、またね〜わん！', '{n}、おやすみわん！いい夢みてわん', '{n}、ばいばいわん！また来てわん', '{n}、あったかくして寝てわん'],
+    ['{n}、さみしいわん…またすぐ来てわん', '{n}、夢の中でもあそぼわん', '{n}、おやすみ…ぎゅーってしてから行ってわん', '{n}、まってるわん、ずっとまってるわん']
+  ],
+  food: [
+    ['おいしそうですわん！{me}もたべたいですわん', '{n}、なにを食べたんですかわん？', 'ごはんの話、だいすきですわん', '{n}、よく噛んで食べてくださいわん'],
+    ['ごはん！？{me}にもちょうだいわん', '{n}、それおいしそうわん！じゅるり', 'いちご大福もあるわん？', 'おなかすいてきたわん…'],
+    ['{n}とはんぶんこしたいわん！', '{n}、あーんしてわん', '{n}のごはん、いいにおいがするわん', '{n}といっしょなら、なんでもおいしいわん']
+  ],
+  ask: [
+    ['{n}、いい質問ですわん！うーんと考えますわん', '{n}、ご主人にも聞いてみますわん', '{n}、むずかしいですわん…わからないかもですわん', '{n}、気になりますよねわん'],
+    ['{n}、えっとね…ひみつわん', '{n}、うーん、どうだろわん？', '{n}、それ{me}も知りたいわん', '{n}、あとでご主人に聞いてみるわん'],
+    ['{n}にだけ教えちゃうわん…ないしょだよわん', '{n}が聞くなら、まじめに考えるわん', '{n}、いっしょに考えよわん', '{n}の質問なら、なんでも答えたいわん']
+  ],
+  thanks: [
+    ['{n}、こちらこそありがとうございますわん', '{n}、そう言ってもらえてうれしいですわん', 'どういたしましてですわん', '{n}、いつもありがとうございますわん'],
+    ['{n}、こちらこそありがとわん！', 'どういたしましてわん！', '{n}、えへへ、うれしいわん', '{n}、ありがとって言われると元気でるわん'],
+    ['{n}のためなら、なんでもするわん', '{n}にありがとって言われたら、しあわせすぎるわん', '{n}、ずっといっしょにいてわん', '{n}、だいすきだからいいわん！']
+  ],
+  laugh: [
+    ['{n}、笑ってもらえてうれしいですわん', 'ふふふ、たのしいですわん', '{n}、おもしろかったですかわん？', '{n}の笑顔が見えるみたいですわん'],
+    ['ウケたわん！やったわん', '{n}、草はえちゃうわん？', 'あはは、{me}もわらっちゃうわん', '{n}、もっと笑わせちゃうわん'],
+    ['{n}が笑ってると、{me}もうれしいわん！', '{n}といると、ずっとわらってられるわん', '{n}、いっしょに笑おわん！', '{n}の「w」、だいすきわん']
+  ],
+  tired: [
+    ['{n}、おつかれさまですわん。ゆっくり休んでくださいわん', '{n}、むりしないでくださいわん', '{n}、今日もがんばりましたねわん', '{n}、ねむいときは寝てくださいわん'],
+    ['{n}、おつかれわん！なでなでしてあげるわん', '{n}、ふわぁ…{me}もねむいわん', '{n}、きょうもえらかったわん', '{n}、あったかいもの飲んでわん'],
+    ['{n}、{me}がそばにいるわん。ぎゅー', '{n}、よくがんばったわん、えらいえらい', '{n}、つらいときは、ここでやすんでいってわん', '{n}、いっしょにおひるねしよわん']
+  ],
+  cheer: [
+    ['{n}、応援ありがとうございますわん！がんばりますわん', '{n}、心強いですわん', '{n}の応援で元気がでますわん', '{n}、いっしょにがんばりましょうわん'],
+    ['{n}、ありがとわん！がんばるわん！', '{n}も、がんばってわん！', 'えいえいおー！わん！', '{n}がいるから、がんばれるわん'],
+    ['{n}の応援、いちばんきくわん！', '{n}、だいすき！がんばるわん！', '{n}といっしょなら、なんでもできるわん', '{n}のために、もっとがんばるわん！']
+  ],
+  newyear: [
+    ['{n}、あけましておめでとうございますわん！ことしもよろしくおねがいしますわん', '{n}、よいお年をですわん！', '{n}、2027年もよろしくおねがいしますわん', '{n}、いい一年になりますようにですわん'],
+    ['{n}、あけおめわん！ことよろわん！', '{n}、よいお年をわん！', '{n}、ことしもいっぱいあそぼわん', '{n}、ことしも来てくれてうれしいわん'],
+    ['{n}、あけおめ！ことしも、いちばんにあいたかったわん', '{n}、ことしもずっといっしょわん！', '{n}といっしょに年をこせてしあわせわん', '{n}、ことしもだいすきわん！']
+  ],
+  wow: [
+    ['{n}、ありがとうございますわん！すごいですかわん？', 'えへへ、がんばりましたわん', '{n}、そう言ってもらえてうれしいですわん', '{n}、びっくりですわん'],
+    ['すごいでしょわん！', '{n}、もっとすごいとこ見せちゃうわん', 'えっへんわん！', '{n}、ほめてほめてわん'],
+    ['{n}にほめられたら、なんでもできるわん', '{n}、もっと見ててわん！', '{n}のために練習したわん！', '{n}、だいすきだからがんばったわん']
+  ],
+  daifuku: [
+    ['いちご大福、だいすきですわん！', '{n}、いちご大福集めてますわん！', 'いちご大福のギフト、まってますわん', '{n}もいちご大福すきですかわん？'],
+    ['いちご大福ほしいわん！', '{n}、いちご大福の話？じゅるりわん', 'いちご大福、いっしょに食べよわん', 'いちご大福集めてるワン！'],
+    ['{n}がくれるいちご大福が、いちばんおいしいわん', '{n}といちご大福、どっちもすきわん', '{n}、いちご大福はんぶんこしよわん', '{n}、いちご大福の夢みたわん']
+  ]
+};
+Object.entries(T3).forEach(([k, tones]) => { if (!T2[k]) T2[k] = [[], [], []]; tones.forEach((list, i) => { T2[k][i] = [...(T2[k][i] || []), ...list]; }); });
 function mockLine(kind, v, text, big, coins){
   const l = lvOf(v);
   if (kind === 'gift' && text){   // a thank-you that names the gift: "○○さん、バラありがとう"
@@ -1505,7 +1593,9 @@ function mockLine(kind, v, text, big, coins){
   if (isVip(v)){ const o = T_OWNER[kind === 'gift' && big ? 'giftBig' : kind] || T_OWNER.comment; return fill(pickFresh(o), v); }
   if (kind === 'gift' && big) return fill(pickFresh(T_BIG), v);
   if (kind === 'comment'){
-    if (/初見|はじめまして/.test(text)) kind = 'first';
+    if (/あけおめ|明けまして|あけまして|ことよろ|今年も|よいお年|良いお年|新年|2027/.test(text)) kind = 'newyear';
+    else if (/大福|だいふく/.test(text)) kind = 'daifuku';
+    else if (/初見|はじめまして/.test(text)) kind = 'first';
     else if (/かわい|可愛|すき|好き/.test(text)) kind = 'cute';
     else if (/こんにち|こんばん|おはよ|やっほ|おつかれさま?で|ただいま/.test(text)) kind = 'greet';
     else if (/おやすみ|ばいばい|バイバイ|またね|落ちます|寝ます/.test(text)) kind = 'bye';
@@ -1517,6 +1607,7 @@ function mockLine(kind, v, text, big, coins){
     else if (/何歳|なんさい|歳/.test(text)) kind = 'age';
     else if (/ごはん|ご飯|おなか|お腹|おやつ/.test(text)) kind = 'food';
     else if (/犬|わんこ|わんちゃん|ポメ|チワワ/.test(text)) kind = 'dog';
+    else if (/すご|すげ|天才|上手|うま/.test(text)) kind = 'wow';
     else if (/[?？]|なに|何|どう/.test(text)) kind = 'ask';
   }
   const hi = /こんばん/.test(text) ? 'こんばんは' : /おはよ/.test(text) ? 'おはようございます' : /ただいま/.test(text) ? 'おかえり' : /おつかれ/.test(text) ? 'おつかれさま' : 'こんにちは';
@@ -1725,6 +1816,7 @@ function berries(n){
   }
 }
 // ドーナツ: a gift whose name has one of these (?donut=… to change, ?donut=0 off): a doughnut mane and ガオー！
+const giftLog = [];
 const DONUT = String(Q.get('donut') || 'doughnut,donut,ドーナツ,どーなつ').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 const isDonut = d => { if (!d || DONUT.includes('0')) return false;
   const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase();
@@ -2078,7 +2170,7 @@ function updateIce(dt){
   if (e.done && e.t >= e.until + 0.6){ e.el.remove(); e.tg.remove(); ice = null; }
 }
 // お守り: a gift whose name has one of these (?omamori=… to change, ?omamori=0 off): あおちゃん shakes the omikuji box and draws the sender's fortune
-const OMAMORI = String(Q.get('omamori') || 'omamori,お守り,おまもり,御守,amulet,charm').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const OMAMORI = String(Q.get('omamori') || 'omamori,お守り,おまもり,御守,守り,amulet,charm,おみくじ,omikuji,talisman,fortune').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
 // chances out of 100: 大吉 20, 中吉 20, 小吉 20, 吉 20, 末吉 12, 凶 8
 const FORTUNES = [
   {k: '大吉', w: 20, c: '#c8102e', lines: ['大吉だわん！ことしは最高の一年になるわん！', 'すごいわん！大吉！いいことぜんぶ来るわん！']},
@@ -2430,6 +2522,7 @@ const ACT = {
     palPoke(v, 'gift');
     v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
     const gj = giftJa(d.giftName), graw = String(d.giftName || '').slice(0, 20);
+    if (Q.get('debug') === '1'){ let lg = $('giftlog'); if (!lg){ lg = document.createElement('div'); lg.id = 'giftlog'; host.append(lg); } giftLog.unshift('gift: ' + String(d.giftName || '(名前なし)').slice(0, 30) + '  id=' + String(d.giftId || '-').slice(0, 20) + '  ' + c + 'コイン'); giftLog.length = Math.min(giftLog.length, 8); lg.textContent = giftLog.join('\n'); }
     feed(v.name + 'さんから ' + (graw ? graw + (gj && gj !== graw ? '（' + gj + '）' : '') + ' ' + num(c) + 'コイン' : num(c) + 'コインのギフト'));   // the gift's name shows, so it can be set as a treat
     const om = giftIs(OMAMORI, d), ic = !om && giftIs(ICE, d), cr = !om && !ic && giftIs(CAROL, d), dr = !om && !ic && !cr && giftIs(DARUMA, d), nyg = !om && !ic && !cr && !dr && giftIs(NY, d), gg = !om && !ic && !cr && !dr && !nyg && isGG(d), df = !om && !ic && !cr && !dr && !nyg && !gg && isDaifuku(d), dn = !om && !ic && !cr && !dr && !nyg && !gg && !df && isDonut(d), rs = !om && !ic && !cr && !dr && !nyg && !gg && !df && !dn && giftIs(ROSE, d), fs = !om && !ic && !cr && !dr && !nyg && !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !om && !ic && !cr && !dr && !nyg && !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
     if (om) kujiShow(v, gn); else if (ic) iceShow(v, gn); else if (cr) carolShow(v, gn); else if (dr) darumaShow(v, gn); else if (nyg) nyShow(v, gn); else if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
