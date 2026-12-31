@@ -155,6 +155,17 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 @keyframes chomp{to{transform:scaleY(.72)}}
 .sweat{position:absolute;z-index:8;pointer-events:none;animation:sweat .8s ease-out forwards}
 @keyframes sweat{to{transform:translate(var(--dx),24px);opacity:0}}
+.gramps{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
+.gramps svg{width:100%;height:100%;display:block;overflow:visible}
+.gramps .arm{transform-box:view-box;transform-origin:22px 37px}
+.gramps.pat .arm{animation:gpat .55s ease-in-out infinite alternate}
+.gramps.wave .arm{animation:gwave .35s ease-in-out infinite alternate}
+.gramps.walk svg{animation:gbob .5s ease-in-out infinite alternate}
+@keyframes gpat{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
+@keyframes gwave{from{transform:rotate(60deg)}to{transform:rotate(95deg)}}
+@keyframes gbob{to{transform:translateY(-2%)}}
+.yoshi{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#5a3a1a;background:#fff;border:3px solid #e8c9a0;border-radius:18px;padding:.15em .55em;white-space:nowrap;transform:translate(-50%,-100%);animation:yoshi 1.4s ease-out forwards}
+@keyframes yoshi{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.08}25%,80%{scale:1;opacity:1}100%{opacity:0}}
 .gao{position:absolute;z-index:9;pointer-events:none;font-weight:900;color:#ffdd55;white-space:nowrap;letter-spacing:.04em;-webkit-text-stroke:.06em #b3471b;paint-order:stroke;text-shadow:0 .08em 0 #7a2a0a,0 0 .3em rgba(255,150,40,.9);animation:gao 1.3s ease-out forwards}
 @keyframes gao{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}40%,52%,64%{translate:4px 0}46%,58%{translate:-4px 0}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
 @keyframes berry{to{transform:translateY(var(--fall)) rotate(var(--rot));opacity:.9}}
@@ -260,7 +271,7 @@ body.noboard #board{display:none}
         <button id="t1">+1タップ</button><button id="t10">+10タップ</button><button id="t100">+100タップ</button>
       </div>
       <div class="row">
-        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ownerReset" class="alt">飼い主をリセット</button>
+        <button class="gift" data-c="1">ギフト 1コイン</button><button class="gift" data-c="30">30コイン</button><button class="gift" data-c="500">500コイン</button><button class="gift" data-c="5000">5000コイン</button><button id="dfTest">いちご大福</button><button id="dnTest">ドーナツ</button><button id="rsTest">バラ</button><button id="fsTest">びっくりした魚</button><button id="ggTest">GG</button><button id="ownerReset" class="alt">飼い主をリセット</button>
       </div>
       <div class="row">
         <button id="j1" class="alt">1人入室</button><button id="j5" class="alt">5人入室</button><button id="cm" class="alt">ランダムなコメント</button>
@@ -811,6 +822,7 @@ if (sayChan) sayChan.onmessage = ev => {
   else if (m.type === 'donut-test') donutShow(null, 1);
   else if (m.type === 'rose-test') roseShow(null, 1);
   else if (m.type === 'fish-test') fishShow(null, 1);
+  else if (m.type === 'gg-test') ggShow(null, 1);
   else if (m.type === 'thanks-test') giftCall({v: {name: 'テスト', coins: 0, taps: 0}, g: 'バラ', n: 5});
   if (m.type === 'say-ping') sayChan.postMessage({type: 'battle-state', on: battleOn});
 };
@@ -1066,7 +1078,7 @@ function tick(now){
   runFrame += dt;
   showPoseImage();
   placeBubble(s, jumpY);
-  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updatePals(dt);
+  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
 }
@@ -1617,7 +1629,7 @@ function bigThanks(who, what, n, cls, secs){
 function giftCall(item){
   const v = item.v, g = item.g || '';
   bigThanks(honor(v), (g ? g + ' ' : 'ギフト ') + 'ありがとう！', item.n || 1, '', 4.6);
-  if (!eat && !donut && !rose && !fish && mode !== 'sleep') setMode('sit', 3.6);   // sits and faces the viewers to say it
+  if (!eat && !donut && !rose && !fish && !gramps && mode !== 'sleep') setMode('sit', 3.6);   // sits and faces the viewers to say it
   hearts(8, true);
 }
 function berries(n){
@@ -1742,6 +1754,68 @@ function updateRose(dt){
     bigThanks(who, 'バラ ありがとう！', n, '', 4.4);
   }
   if (fade >= 1){ e.el.remove(); rose = null; }
+}
+// GG: a gift named exactly "GG" (?gg=… other exact names, ?gg=0 off): a kind white-haired grandpa walks in and pats あおちゃん
+const GG = String(Q.get('gg') || 'gg').toLowerCase().split(',').map(x=>x.replace(/\s+/g, '').trim()).filter(Boolean);
+const isGG = d => { if (!d || GG.includes('0')) return false; const n = String(d.giftName || '').toLowerCase().replace(/\s+/g, ''), id = String(d.giftId || '').toLowerCase(); return GG.some(k => n === k || (id && id === k)); };
+let gramps = null;
+const GRAMPS_SVG = '<svg viewBox="0 0 60 110" aria-hidden="true">'
+  + '<path d="M22 72h7v32h-7zM31 72h7v32h-7z" fill="#6b6f7a"/><path d="M19 104h11v5H17c0-3 1-5 2-5zM31 104h11c1 0 2 2 2 5H31z" fill="#3b2a20"/>'
+  + '<path d="M18 34c2-4 8-6 12-6s10 2 12 6l3 40H15z" fill="#c9a77c"/><path d="M30 30v44" stroke="#a8875e" stroke-width="1.4"/><circle cx="30" cy="44" r="1.3" fill="#7a5a36"/><circle cx="30" cy="54" r="1.3" fill="#7a5a36"/><circle cx="30" cy="64" r="1.3" fill="#7a5a36"/>'
+  + '<path d="M26 29l4 7 4-7" fill="#f2efe8"/>'
+  + '<path d="M40 38c4 10 5 20 4 30" stroke="#c9a77c" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="44" cy="69" r="3.6" fill="#f1c9a5"/>'
+  + '<rect x="26" y="25" width="8" height="6" rx="2" fill="#efc29c"/>'
+  + '<circle cx="30" cy="17" r="11" fill="#f6d2b0"/><path d="M19.5 17c-2-1-2-6 1-8 0 3 1 5 2 6zM40.5 17c2-1 2-6-1-8 0 3-1 5-2 6z" fill="#f4f4f2"/><path d="M21 10c1-3 4-4 6-4" stroke="#f4f4f2" stroke-width="2" fill="none" stroke-linecap="round"/>'
+  + '<path d="M22.5 15.5c1.5-1 3-1 4.5 0M33 15.5c1.5-1 3-1 4.5 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+  + '<path d="M23 18.5q2 -2 4 0M33 18.5q2 -2 4 0" stroke="#5a3a28" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+  + '<path d="M25 23q5 3 10 0q-1 3-5 3t-5-3z" fill="#f4f4f2"/><path d="M27.5 24.5q2.5 1.5 5 0" stroke="#b5654f" stroke-width="1" fill="none" stroke-linecap="round"/>'
+  + '<ellipse cx="22" cy="21" rx="2" ry="1.2" fill="#f3a9a0" opacity=".6"/><ellipse cx="38" cy="21" rx="2" ry="1.2" fill="#f3a9a0" opacity=".6"/><ellipse cx="19" cy="18" rx="1.5" ry="2.4" fill="#efc29c"/><ellipse cx="41" cy="18" rx="1.5" ry="2.4" fill="#efc29c"/>'
+  + '<g class="arm"><path d="M22 37C12 42 2 50 -8 56" stroke="#c9a77c" stroke-width="7.5" stroke-linecap="round" fill="none"/><ellipse cx="-9" cy="57" rx="4.6" ry="3.6" fill="#f1c9a5"/></g>'
+  + '</svg>';
+function ggShow(v, n){
+  n = Math.max(1, n | 0);
+  if (gramps){ gramps.count += n; if (v) gramps.v = v; if (gramps.phase === 'pat') gramps.patUntil = Math.min(gramps.t + 6, gramps.patUntil + 1.2 * n); return; }
+  wake(); setMode('idle', 1);
+  const s = size(), gh = s * DOG_RATIO * 1.9, gw = gh * 60 / 110;
+  // stand beside あおちゃん's head; if there's no room on that side, あおちゃん turns round
+  let side = face > 0 ? 1 : -1; const headX = pos.x + side * 0.224 * s;
+  if (headX + side * gw * 1.3 > W() || headX + side * gw * 1.3 < 0){ side = -side; face = side; }
+  const el = document.createElement('div'); el.className = 'gramps walk'; el.innerHTML = GRAMPS_SVG; host.append(el);
+  const sx = side > 0 ? W() + gw : -gw;
+  gramps = {el, t: 0, phase: 'in', side, x: sx, v: v || null, count: n, patUntil: 0, yT: 0};
+  bigThanks(v ? honor(v) + 'から' : '', '👴GG👴', n, '', 2.8);
+}
+function updateGramps(dt){
+  if (!gramps) return;
+  const e = gramps; e.t += dt;
+  const s = size(), gh = s * DOG_RATIO * 1.9, gw = gh * 60 / 110, P = rpos || pos;
+  if (e.phase !== 'out'){ if (MOVING.has(mode) || !['idle', 'dance'].includes(mode) || modeT < 0.4) setMode('idle', 1); face = e.side; }
+  const headX = P.x + e.side * 0.224 * s, spot = headX + e.side * gw * 0.75;
+  if (e.phase === 'in'){
+    const gap = spot - e.x; e.x += Math.sign(gap) * Math.min(Math.abs(gap), Math.max(gw * 0.4, Math.min(gw * 1.8, Math.abs(gap) * 2.5)) * dt);   // walks in, slowing as he gets there
+    if (Math.abs(e.x - spot) < gw * 0.04 || e.t > 3){ e.x = spot; e.phase = 'pat'; e.patUntil = e.t + 2.8 + Math.min(3, (e.count - 1) * 1.2); e.el.classList.remove('walk'); e.el.classList.add('pat'); perkT = 2;
+      enqueue({kind:'cmd', v: null, pri: 8, fixed: rnd(['おじいちゃん、なでなで、きもちいいわん…', 'わーい、おじいちゃんだわん！よしよしうれしいわん', 'おじいちゃんの手、あったかいわん…'])}); }
+  } else if (e.phase === 'pat'){
+    e.x = spot; joy(1); setFace('happy'); wiggleT = Math.max(wiggleT, 0.4); tiltA = 0.14 * e.side; tiltT = 0.5;
+    e.yT -= dt; if (e.yT <= 0){ e.yT = 1.1; hearts(3, true);
+      const y = document.createElement('div'); y.className = 'yoshi'; y.textContent = rnd(['よしよし', 'いい子じゃのう', 'よしよし…']); y.style.fontSize = Math.round(clamp(s * 0.12, 16, 64)) + 'px';
+      y.style.left = e.x + 'px'; y.style.top = (P.y - gh * 1.02) + 'px'; host.append(y); setTimeout(()=>y.remove(), 1450); }
+    if (e.t >= e.patUntil){ e.phase = 'wave'; e.waveUntil = e.t + 1.2; e.el.classList.remove('pat'); e.el.classList.add('wave'); }
+  } else if (e.phase === 'wave'){
+    e.x = spot;
+    if (e.t >= e.waveUntil){ e.phase = 'out'; e.el.classList.remove('wave'); e.el.classList.add('walk'); setFace('normal');
+      const n = e.count, who = e.v ? honor(e.v) : '';
+      setMode('sit', 4.5); joy(3); hearts(10, true);
+      enqueue({kind:'gift', v: e.v, pri: 7, df: true, fixed: (who ? who + '、' : '') + 'GG' + (n > 1 ? n + 'こ' : '') + 'ありがとうわん！' + rnd(['おじいちゃんになでてもらったわん！', 'なでなで、しあわせだったわん！'])});
+      bigThanks(who, 'GG ありがとう！', n, '', 4.4); }
+  } else {
+    e.x += e.side * gw * 1.6 * dt;
+    if (e.x < -gw * 1.5 || e.x > W() + gw * 1.5){ e.el.remove(); gramps = null; return; }
+  }
+  // he faces あおちゃん when coming in and patting, and walks away facing out
+  const look = e.phase === 'out' ? e.side : -e.side;   // the drawing faces left (-1)
+  e.el.style.width = Math.round(gw) + 'px'; e.el.style.height = Math.round(gh) + 'px';
+  e.el.style.transform = `translate3d(${(e.x - gw / 2).toFixed(1)}px, ${(P.y - gh).toFixed(1)}px, 0) scaleX(${look < 0 ? 1 : -1})`;
 }
 // びっくりした魚: a gift whose name has one of these (?fish=… to change, ?fish=0 off): a wide-eyed fish chases あおちゃん round the screen
 let fish = null;
@@ -2029,12 +2103,12 @@ const ACT = {
     v.coins += c; coins += c; pep(0.25); hearts(Math.min(4 + Math.floor(Math.sqrt(c) * 2), 24), true);
     const gj = giftJa(d.giftName), graw = String(d.giftName || '').slice(0, 20);
     feed(v.name + 'さんから ' + (graw ? graw + (gj && gj !== graw ? '（' + gj + '）' : '') + ' ' + num(c) + 'コイン' : num(c) + 'コインのギフト'));   // the gift's name shows, so it can be set as a treat
-    const df = isDaifuku(d), dn = !df && isDonut(d), rs = !df && !dn && giftIs(ROSE, d), fs = !df && !dn && !rs && giftIs(FISH, d), snack = !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
-    if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
+    const gg = isGG(d), df = !gg && isDaifuku(d), dn = !gg && !df && isDonut(d), rs = !gg && !df && !dn && giftIs(ROSE, d), fs = !gg && !df && !dn && !rs && giftIs(FISH, d), snack = !gg && !df && !dn && !rs && !fs && isTreat(d), gn = Math.max(1, Math.floor(Number(d.count ?? d.repeatCount ?? 1)) || 1);
+    if (gg) ggShow(v, gn); else if (df) daifukuEat(d, v, gn); else if (dn) donutShow(v, gn); else if (rs) roseShow(v, gn); else if (fs) fishShow(v, gn); else if (snack) treat(d, v, c); else giftJoy(c);
     joy(clamp(1.5 + Math.log10(c + 1), 1.5, 5)); if (isVip(v)) fawn(v);
     const waiting = queue.find(q=>q.kind === 'gift' && q.v === v && !q.fixed);
     const g = giftJa(d.giftName);
-    if (df || dn || rs || fs){}   // いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
+    if (gg || df || dn || rs || fs){}   // GG / いちご大福 / ドーナツ / バラ / びっくりした魚: the thank-you comes after the show
     else if (waiting){ waiting.coins = (waiting.coins || 0) + c; waiting.at = Date.now(); if (waiting.g !== g){ waiting.g = waiting.g && g ? 'たくさんのギフト' : g || waiting.g; waiting.n = 0; } else waiting.n = (waiting.n || 0) + gn; }   // one thank-you for a run of gifts
     else enqueue({kind:'gift', v, pri:6, coins:c, g, n: gn});
     levelCheck(v, before);
@@ -2195,6 +2269,7 @@ $('ownerReset').addEventListener('click', ()=>act('owner_reset', {}));
 $('dfTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:10, giftName:'いちご大福'}); });
 $('dnTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:30, giftName:'Doughnut'}); });
 $('rsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'Rose'}); });
+$('ggTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'GG'}); });
 $('fsTest').addEventListener('click', ()=>{ const [id,nm] = pick(); act('gift', {userId:id, nickname:nm, coins:1, giftName:'びっくりした魚'}); });
 $('j1').addEventListener('click', newJoin);
 $('j5').addEventListener('click', ()=>{ for (let i=0;i<5;i++) setTimeout(newJoin, i * 200); });
