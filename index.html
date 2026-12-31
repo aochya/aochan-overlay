@@ -57,16 +57,16 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 #pose img,#pose canvas{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;-webkit-user-drag:none}
 #dog .shadow{position:absolute;left:14%;right:14%;bottom:-5px;height:14%;max-height:22px;border-radius:50%;background:rgba(60,40,10,.2);z-index:-1}
 #dog.sleeping #pose{filter:brightness(.94)}
-#dog #pose canvas{transition:opacity .14s}
+#dog #pose canvas{transition:opacity .22s}
 #dog.posed #pose canvas{opacity:0}
 #dog.posed #pose>img:not(#poseImg){visibility:hidden}
 #poseImg{position:absolute;inset:0}
 #poseImg[hidden]{display:none}
-#spr{position:absolute;pointer-events:none;opacity:0;transition:opacity .14s}
+#spr{position:absolute;pointer-events:none;opacity:0;transition:opacity .22s}
 #spr.on{opacity:1}
 #spr i{position:absolute;inset:0;background-repeat:no-repeat}
 #spr i.b{opacity:0}
-.sprOld{position:absolute;pointer-events:none;transition:opacity .16s}
+.sprOld{position:absolute;pointer-events:none;transition:opacity .3s}
 .sprOld i{position:absolute;inset:0;background-repeat:no-repeat}
 #treat{position:absolute;left:0;top:0;width:64px;height:64px;z-index:6;pointer-events:none;display:grid;place-items:center;font-size:46px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 #treat img{width:100%;height:100%;object-fit:contain}
@@ -900,7 +900,7 @@ host.addEventListener('pointerdown', e=>{
   if (e.target.closest('#dog')){ const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:1}); return; }
   const r = host.getBoundingClientRect(); wake(); goTo(e.clientX - r.left, e.clientY - r.top);
 });
-let last = performance.now(), runFrame = 0;
+let last = performance.now(), runFrame = 0, dtAvg = 1 / 60, rpos = null;   // dtAvg: frame time evened out; rpos: where あおちゃん is drawn, gliding after pos
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- body motion: every pose change eases with springs instead of snapping ----
 const body = {rot:0, sx:1, sy:1, ty:0, ox:.5, oy:1}, bodyV = {rot:0, sx:0, sy:0, ty:0, ox:0, oy:0};
@@ -935,7 +935,8 @@ function jumpOffset(dt, s){
   jumpClock = -1; return {y:0, sx:1, sy:1};
 }
 function tick(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  // uneven frames (OBS often draws at 30 fps, sometimes late) are evened out so steps don't stutter
+  const rawDt = Math.min(0.05, (now - last) / 1000); last = now; dtAvg += (rawDt - dtAvg) * 0.2; const dt = Math.min(rawDt * 1.5, dtAvg); const t = now / 1000;
   if (!battleOn) inviteTick(now); sayTick(now); battleTick(now);
   if (mode !== 'sleep' && !talking && now - lastEvent > 90000) setMode('sleep', 999);
   modeT -= dt; energy *= Math.exp(-dt / 90);
@@ -949,7 +950,7 @@ function tick(now){
     if (mode === 'run') runSpeed += ((2.4 + Math.sin(now / 700) * 0.9) - runSpeed) * Math.min(1, dt * 3);
     const k = {walk: 1, goto: 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: 0.3}[mode];
     want = base * k;
-    const slowR = mode === 'run' ? 0 : s * 0.7;
+    const slowR = mode === 'run' ? 0 : s * 1.1;
     if (slowR && d < slowR) want *= Math.max(0.2, d / slowR);
     if (d > 0.01) dir = {x: dx / d, y: dy / d};
     if (d < (mode === 'run' ? s * runTol : Math.max(5, Math.hypot(vel.x, vel.y) * dt * 2))) arrived();
@@ -957,13 +958,13 @@ function tick(now){
   } else if (modeT <= 0 && !talking){
     autonomous();
   }
-  const acc = mode === 'run' || mode === 'fetch' ? 4.5 : 3.2;
+  const acc = mode === 'run' || mode === 'fetch' ? 3.8 : 2.6;   // a little softer starts and turns
   if (want > 0){ vel.x += (dir.x * want - vel.x) * Math.min(1, acc * dt); vel.y += (dir.y * want - vel.y) * Math.min(1, acc * dt); }
-  else { const f = Math.exp(-dt * 7); vel.x *= f; vel.y *= f; }
+  else { const f = Math.exp(-dt * 5); vel.x *= f; vel.y *= f; }
   pos.x += vel.x * dt; pos.y += vel.y * dt;
   const sp = Math.hypot(vel.x, vel.y);
   if (Math.abs(vel.x) > 14) face = vel.x > 0 ? 1 : -1;
-  faceVis += (face - faceVis) * Math.min(1, dt * 10);   // turning around takes a moment, not a snap
+  faceVis += (face - faceVis) * Math.min(1, dt * 7);   // turning around takes a moment, not a snap
   // gait: the bounce follows the distance walked, so feet and speed match
   const ratio = sp / base, runness = clamp((ratio - 1.3) / 0.9, 0, 1), walkness = clamp(ratio * 1.4, 0, 1);
   gait += sp * dt / Math.max(20, s * (0.42 + runness * 0.3)) * Math.PI;
@@ -987,7 +988,9 @@ function tick(now){
   clipTick(dt, sp, base);
   pos.x = clamp(pos.x, s * 0.5, Math.max(s * 0.5, W() - s * 0.5)); pos.y = clamp(pos.y, floorTop(), floorBot());
   dogEl.style.width = s + 'px'; dogEl.style.height = (s * DOG_RATIO) + 'px';
-  dogEl.style.transform = `translate(${pos.x - s / 2}px, ${pos.y - s * DOG_RATIO - jumpY}px)`;
+  if (!rpos || Math.hypot(pos.x - rpos.x, pos.y - rpos.y) > s * 3) rpos = {x: pos.x, y: pos.y};   // first frame or a far jump: no glide
+  const gl = 1 - Math.exp(-dt * 16); rpos.x += (pos.x - rpos.x) * gl; rpos.y += (pos.y - rpos.y) * gl;
+  dogEl.style.transform = `translate3d(${(rpos.x - s / 2).toFixed(2)}px, ${(rpos.y - s * DOG_RATIO - jumpY).toFixed(2)}px, 0)`;
   const turn = spinT > 0 ? Math.cos(spinT * Math.PI * 4) : 1; spinT = Math.max(0, spinT - dt * 1.3);
   let fx = faceVis * turn; if (Math.abs(fx) < 0.06) fx = fx < 0 ? -0.06 : 0.06;
   flipEl.style.transform = `scaleX(${fx.toFixed(3)})`;
@@ -1103,7 +1106,7 @@ function clipTick(dt, sp, base){
     // from one video move to another: the last picture of the old one fades out over the new one
     if (el.dataset.k && el.classList.contains('on') && !reduce){
       const old = el.cloneNode(true); old.removeAttribute('id'); old.className = 'sprOld'; el.after(old);
-      requestAnimationFrame(()=>{ old.style.opacity = '0'; }); setTimeout(()=>old.remove(), 220);
+      requestAnimationFrame(()=>{ old.style.opacity = '0'; }); setTimeout(()=>old.remove(), 340);
     }
     // size the strip so the video dog stands as tall as the photo dog, feet on the same line
     const hPct = c.ch / CLIP_STAND * DOG_H * 100, wPct = c.cw / CLIP_STAND * DOG_H * DOG_RATIO * 100;
@@ -1947,6 +1950,35 @@ addEventListener('keydown', e=>{
   if (e.code === 'Space'){ e.preventDefault(); const [id,nm] = pick(); act('like', {userId:id, nickname:nm, likeCount:1}); }
   if (e.key === 'Escape' && document.body.classList.contains('ov')){ cBg.value = 'normal'; applyBg('normal'); }
 });
+// ---------- なつき度 reset (reset.html in an OBS dock, same site) ----------
+// Clears every viewer's なつき度 (taps and gift coins counted per viewer) and so the ranking. あおちゃん's own growth stays.
+// The 飼い主 stays unless the dock asks for it too. One undo, kept for 60 seconds (also survives a reload).
+let resetChan = null; try { resetChan = new BroadcastChannel('aochan-reset'); } catch (e) {}
+const UNDO_KEY = STORE + ':undo', UNDO_MS = 60000;
+let undoSnap = null; try { const u = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); if (u && Date.now() - u.at < UNDO_MS) undoSnap = u; } catch (e) {}
+const undoLeft = () => undoSnap ? Math.max(0, Math.ceil((UNDO_MS - (Date.now() - undoSnap.at)) / 1000)) : 0;
+function resetState(){ return {type: 'reset-state', user: USER, people: viewers.size, top: [...viewers.values()].sort((a,b)=>affection(b) - affection(a)).slice(0, 3).map(v => v.name), owner: ownerId ? ((viewers.get(ownerId) || {}).name || 'いる') : '', undo: undoLeft(), keep: !!keep}; }
+function resetNatsuki(withOwner){
+  undoSnap = {at: Date.now(), owner: ownerId, withOwner: !!withOwner, v: [...viewers.values()].map(v => [v.id, v.taps, v.coins])};
+  try { localStorage.setItem(UNDO_KEY, JSON.stringify(undoSnap)); } catch (e) {}
+  viewers.forEach(v => { v.taps = 0; v.coins = 0; });
+  if (withOwner) setOwnerId('');
+  saveT = 0; refresh(); toast('なつき度リセット');
+}
+function undoNatsuki(){
+  if (!undoLeft()) return false;
+  undoSnap.v.forEach(([id, t, c]) => { const v = viewers.get(id); if (v){ v.taps = t; v.coins = c; } });
+  if (undoSnap.withOwner && undoSnap.owner) setOwnerId(undoSnap.owner);
+  undoSnap = null; try { localStorage.removeItem(UNDO_KEY); } catch (e) {}
+  saveT = 0; refresh(); toast('なつき度を元に戻しました'); return true;
+}
+if (resetChan) resetChan.onmessage = ev => {
+  const m = ev.data; if (!m || typeof m !== 'object' || m.type !== 'reset-cmd') return;
+  if (m.user != null && String(m.user) !== USER) return;   // a dock for another account's overlay
+  if (m.cmd === 'reset') resetNatsuki(!!m.owner);
+  else if (m.cmd === 'undo') undoNatsuki();
+  setTimeout(() => { try { resetChan.postMessage(resetState()); } catch (e) {} }, 50);
+};
 window.aochan = {handleEvent, act, viewers, here: hereList, stages: STAGES, levels: LEVELS, get growth(){ return growth(); }, get stage(){ return stage; }, get queue(){ return queue.slice(); }, setAI(m){ aiMode = m; aiSel.value = m; }, get clip(){ return clipKey; }, get mode(){ return mode; }, get clips(){ return Object.keys(clipOk); }, get owner(){ return ownerId; }, exportText, importText, feel(k){ if (k === 'yawn') yawnT = 1.6; else if (k === 'tilt'){ curiousT = 1.4; tiltA = 0.2; } else joy(3); }};
 pos.x = W() * 0.5; pos.y = (floorTop() + floorBot()) / 2;
 stage = stageOf(growth()); dogEl.dataset.stage = stage; refresh();

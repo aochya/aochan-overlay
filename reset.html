@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あおちゃん なつき度リセット</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #3a2414; color: #fff; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; }
+  button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; cursor: pointer; }
+  #reset { min-height: 64px; font-size: 22px; background: #ff7a9a; color: #fff; box-shadow: 0 3px 0 #b8466a; }
+  #reset.sure { background: #e53935; box-shadow: 0 3px 0 #8e1b18; }
+  #reset:active { transform: translateY(2px); box-shadow: 0 1px 0 #b8466a; }
+  #undo { padding: 10px; font-size: 15px; background: #fff; color: #b8466a; }
+  label { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  #state { font-size: 13px; opacity: .9; line-height: 1.45; }
+  .ok { color: #9ff5b8; } .ng { color: #ffd48a; }
+</style>
+</head>
+<body>
+<button id="reset">なつき度をリセット</button>
+<label><input type="checkbox" id="owner"> 飼い主（👑）も外す</label>
+<button id="undo" hidden>元に戻す</button>
+<div id="state">あおちゃんをさがしています…</div>
+<script>
+{
+  // Sends a なつき度 reset to あおちゃん (index.html) open in OBS. Works when this page comes from the same place as あおちゃん.
+  // reset.html?user=… limits it to the overlay opened with the same user=; without it, every あおちゃん on this site listens.
+  const user = (new URLSearchParams(location.search).get('user') || '').replace(/^@/, '').trim().toLowerCase();
+  const $ = id => document.getElementById(id);
+  let chan = null; try { chan = new BroadcastChannel('aochan-reset'); } catch {}
+  let lastSeen = 0, info = null, sureT = 0;
+  const send = (cmd, extra) => { try { chan && chan.postMessage({type: 'reset-cmd', cmd, user: user || undefined, ...(extra || {})}); } catch {} };
+  if (chan) chan.onmessage = ev => {
+    const m = ev.data; if (!m || m.type !== 'reset-state') return;
+    if (user && m.user !== user) return;
+    lastSeen = Date.now(); info = m; show();
+  };
+  function show(){
+    const el = $('state');
+    if (!chan){ el.className = 'ng'; el.textContent = 'このブラウザでは使えません'; return; }
+    if (Date.now() - lastSeen > 5000 || !info){ el.className = 'ng'; el.textContent = 'あおちゃんが見つかりません。OBS であおちゃんのソースが動いているか、同じ GitHub Pages から開いているか確かめてください'; $('undo').hidden = true; return; }
+    el.className = 'ok';
+    el.textContent = 'あおちゃんとつながっています（記録 ' + info.people + '人' + (info.top.length ? '・1位 ' + info.top[0] : '') + (info.owner ? '・飼い主 ' + info.owner : '') + '）' + (info.keep ? '' : '　※この URL では記録を残さない設定です');
+    $('undo').hidden = !info.undo;
+    if (info.undo) $('undo').textContent = '元に戻す（あと' + info.undo + '秒）';
+  }
+  $('reset').onclick = () => {
+    const b = $('reset');
+    if (Date.now() > sureT){ sureT = Date.now() + 3000; b.classList.add('sure'); b.textContent = 'もう一度押すとリセット'; setTimeout(() => { if (Date.now() > sureT){ b.classList.remove('sure'); b.textContent = 'なつき度をリセット'; } }, 3100); return; }
+    sureT = 0; send('reset', {owner: $('owner').checked}); $('owner').checked = false;
+    b.classList.remove('sure'); b.textContent = 'リセットしました'; setTimeout(() => b.textContent = 'なつき度をリセット', 1500);
+  };
+  $('undo').onclick = () => send('undo');
+  setInterval(() => { send('ping'); show(); }, 1000);
+  send('ping'); show();
+}
+</script>
+</body>
+</html>
