@@ -132,7 +132,7 @@ body.tall #dog .battleBadge{font-size:32px;border-width:4px}
 .invite.notice{background:linear-gradient(135deg,#5b8cff,#9b6bff)}
 /* big thank-you for a gift, facing the viewers: "○○さん / バラ ありがとう！" */
 .gthanks{position:absolute;left:50%;z-index:9;pointer-events:none;transform:translate(-50%,-50%);text-align:center;font-weight:900;color:#fff;line-height:1.15;max-width:94%;
-  background:linear-gradient(135deg,#ff6f91,#ffb347);border:5px solid #fff;border-radius:36px;padding:.35em .8em .45em;box-shadow:0 8px 26px rgba(0,0,0,.35);text-shadow:0 3px 0 rgba(150,30,60,.5);animation:gthanks 4.6s ease-out forwards}
+  background:linear-gradient(135deg,#ff6f91,#ffb347);border:max(2px,.055em) solid #fff;border-radius:.4em;padding:.35em .8em .45em;box-shadow:0 8px 26px rgba(0,0,0,.35);text-shadow:0 3px 0 rgba(150,30,60,.5);animation:gthanks 4.6s ease-out forwards}
 .gthanks .who{display:block;font-size:.62em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gthanks .what{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .gthanks .cnt{display:inline-block;margin-left:.2em;font-size:.7em;color:#fff7b0}
@@ -1849,6 +1849,8 @@ const isTreat = d => { if (TREAT.includes('0')) return false; if (TREAT.includes
 const treats = []; let munchT = 0;
 // ---------- big thank-you for gifts, facing the viewers ----------
 const honor = v => v ? v.name + (isVip(v) ? 'さま' : 'さん') : '';
+// size of the big gift thank-you: ?thx=0.5 (default, half of the first size) … 1.5
+const THX = clamp(parseFloat(Q.get('thx') || '0.5') || 0.5, 0.2, 1.5);
 function bigThanks(who, what, n, cls, secs){
   document.querySelectorAll('.gthanks').forEach(x=>x.remove());
   const el = document.createElement('div'); el.className = 'gthanks' + (cls ? ' ' + cls : '');
@@ -1856,7 +1858,7 @@ function bigThanks(who, what, n, cls, secs){
   const t = document.createElement('span'); t.className = 'what'; t.textContent = what;
   if (n > 1){ const c = document.createElement('span'); c.className = 'cnt'; c.textContent = '×' + n; t.append(c); }
   el.append(t);
-  el.style.fontSize = Math.round(clamp(W() * (tall() ? 0.085 : 0.06), 24, 110)) + 'px';
+  el.style.fontSize = Math.round(clamp(W() * (tall() ? 0.085 : 0.06), 24, 110) * THX) + 'px';   // ?thx= sets the size (1 = the old big size)
   el.style.top = (H() * (tall() ? 0.55 : 0.42)) + 'px';
   if (secs) el.style.animationDuration = secs + 's';
   host.append(el); setTimeout(()=>el.remove(), ((secs || 4.6) + 0.2) * 1000);
