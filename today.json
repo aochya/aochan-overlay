@@ -1,16 +1,6 @@
 {
- "updated": "2027-01-01T12:57:03+09:00",
+ "updated": "2027-01-02T00:54:57+09:00",
  "days": {
-  "2027-01-01": [
-   {
-    "text": "今日は元日わん！あけましておめでとうわん！みんな、初詣は行ったわん？",
-    "src": "https://zatsuneta.com/category/anniversary01.html"
-   },
-   {
-    "text": "2027年はひつじ年わん！あおちゃんも、ひつじさんみたいにもふもふわん",
-    "src": "https://www.parks.or.jp/sczoo/event/009/009487.html"
-   }
-  ],
   "2027-01-02": [
    {
     "text": "今日は初夢の日わん！みんなはどんな夢を見たわん？",
@@ -74,29 +64,43 @@
     "text": "今日は爪切りの日でもあるわん！あおちゃんは爪切り、ちょっぴりドキドキわん",
     "src": "https://zatsuneta.com/category/anniversary01.html"
    }
+  ],
+  "2027-01-08": [
+   {
+    "text": "今日は勝負事の日わん！「いちかばちか」の1と8わん。みんなの勝負ごとはなにわん？",
+    "src": "https://bestcalendar.jp/dates/kinenbi/811"
+   },
+   {
+    "text": "今日はロックの日わん！エルビス・プレスリーの誕生日なんだって。みんなはどんな曲が好きわん？",
+    "src": "https://zatsuneta.com/archives/101083.html"
+   },
+   {
+    "text": "1912年の1月8日、上野駅に日本ではじめての発車ベルがついたんだってわん！",
+    "src": "https://tabi-mag.jp/day0108/"
+   }
   ]
  },
- "newsDate": "2027-01-01",
+ "newsDate": "2027-01-02",
  "news": [
   {
-   "text": "埼玉県こども動物自然公園で、オオカンガルーの赤ちゃんが顔を出したんだってわん！会いたいわん",
-   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
+   "text": "1月1日のニューイヤー駅伝は、GMOインターネットグループが2年連続の優勝わん！おめでとうわん！",
+   "src": "https://ippolab.co.jp/rikujo/newyear2027-result/"
   },
   {
-   "text": "しぶんぎ座流星群は、1月4日の明け方が見ごろわん！月明かりも少なめなんだってわん",
-   "src": "https://uchuryoko.jp/meteor-shower/quadrantids/"
+   "text": "伊勢シーパラダイスのゴマフアザラシの赤ちゃん、名前が「よつば」に決まったんだってわん！",
+   "src": "https://zooinfo.pastelring.com/2027/01/202711.html"
   },
   {
-   "text": "浜松市動物園では、1月3日にヤマアラシのおみくじチャレンジがあるわん！何が出るかなわん？",
-   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
+   "text": "天王寺動物園のフランソワルトン、くるるくんは1月3日で13歳わん！おめでとうわん！",
+   "src": "https://www.tennojizoo.jp/blog/50135/"
   },
   {
-   "text": "福岡市動物園は1月2日から営業で、初日はお年玉イベントがあるんだってわん！",
-   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
+   "text": "しぶんぎ座流星群は、1月4日の午前5時ごろが見やすいんだってわん！あったかくして見てわん",
+   "src": "https://resemom.jp/article/2026/12/28/88840.html"
   },
   {
-   "text": "名古屋の東山動植物園のコアラ、てんむすちゃんは1月10日が誕生日わん！おいしそうな名前わん",
-   "src": "https://times.abema.tv/articles/-/10300948"
+   "text": "サンシャイン水族館のペンギンの赤ちゃん、1月9日に名前が発表されるわん！どんな名前かなわん？",
+   "src": "https://prtimes.jp/main/html/rd/p/000001198.000020364.html"
   }
  ]
 }
