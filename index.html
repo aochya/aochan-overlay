@@ -910,6 +910,8 @@ if (sayChan) sayChan.onmessage = ev => {
   if (m.type === 'say-ping') sayChan.postMessage({type: 'say-here'});
   else if (m.type === 'say-set' && Array.isArray(m.lines) && !Q.get('say')){ sayLines = m.lines.map(String).slice(0, 20).map(x => x.slice(0, 60)); sayEvery = clamp(Number(m.every) || 0, 0, 120); sayIdx = 0; }
   else if (m.type === 'say-now') sayNotice(true);
+  else if (m.type === 'topic-set' && Q.get('topic') === null) topicEvery = clamp(Number(m.every) || 0, 0, 120);
+  else if (m.type === 'topic-now') loadTopics().then(() => sayTopic(true));
   else if (m.type === 'battle-set'){ battleAuto = false; setBattle(!!m.on); }
   else if (m.type === 'daifuku-test') daifukuEat(null, null);
   else if (m.type === 'donut-test') donutShow(null, 1);
@@ -966,6 +968,40 @@ let battleAuto = false;
 function sayTick(now){
   if (!sayEvery || !sayLines.length || talking || now - lastSay < sayEvery * 60000) return;
   sayNotice(false);
+}
+// today's topics: 今日は何の日 and light news, read from today.json (rewritten every day by a scheduled task).
+// ?topic=10 = one topic every 10 minutes, 0 = off; the dock (say.html) can change it too
+const TOPIC_KEY = 'aochan2d:topic';
+let topicEvery = 10, topicData = null, topicAt = 0, lastTopic = performance.now() - 8 * 60000;   // the first one comes about 2 minutes in
+const topicSaid = new Map();
+try { const t = localStorage.getItem(TOPIC_KEY); if (t !== null) topicEvery = clamp(Number(t) || 0, 0, 120); } catch (e) {}
+if (Q.get('topic') !== null) topicEvery = clamp(parseFloat(Q.get('topic')) || 0, 0, 120);
+const jstDay = (ms = Date.now()) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+async function loadTopics(){
+  try { const res = await fetch('today.json?t=' + Date.now(), {cache: 'no-store'}); if (res.ok) topicData = await res.json(); } catch (e) {}
+}
+loadTopics(); setInterval(loadTopics, 30 * 60000);
+function topicList(){   // only lines that are right for today: old news is never said
+  if (!topicData) return [];
+  const clean = (a, tag) => (Array.isArray(a) ? a : []).map(x => ({tag, text: String((x && x.text) || '').trim().slice(0, 80)})).filter(x => x.text);
+  const days = clean((topicData.days || {})[jstDay()], '🗓 今日は何の日？');
+  const fresh = [jstDay(), jstDay(Date.now() - 86400000)].includes(topicData.newsDate);
+  const news = fresh ? clean(topicData.news, '📰 あおちゃんニュース') : [];
+  const out = []; for (let i = 0; i < Math.max(days.length, news.length); i++){ if (days[i]) out.push(days[i]); if (news[i]) out.push(news[i]); }
+  return out;
+}
+function sayTopic(force){
+  const list = topicList(); lastTopic = performance.now(); if (!list.length) return false;
+  const n = x => topicSaid.get(x.text) || 0, least = Math.min(...list.map(n)), it = list.find(x => n(x) === least);   // go round the list evenly
+  topicSaid.set(it.text, n(it) + 1);
+  if (mode === 'sleep') setMode('idle', 1.5);
+  setMode('idle', 3); wiggleT = 1.5;
+  banner(it.tag, '', 'notice'); enqueue({kind:'topic', v:null, pri: force ? 8 : 2, fixed: it.text});
+  lastEvent = performance.now(); return true;
+}
+function topicTick(now){
+  if (!topicEvery || battleOn || talking || busy || queue.length || showBusy() || now - lastTopic < topicEvery * 60000 || now - lastSay < 20000 || now - lastInvite < 20000) return;
+  sayTopic(false);
 }
 function setMode(m, t){
   if (m === 'sleep' && mode !== 'sleep') yawnT = 1.6;
@@ -1090,7 +1126,7 @@ function jumpOffset(dt, s){
 function tick(now){
   // uneven frames (OBS often draws at 30 fps, sometimes late) are evened out so steps don't stutter
   const rawDt = Math.min(0.05, (now - last) / 1000); last = now; dtAvg += (rawDt - dtAvg) * 0.2; const dt = Math.min(rawDt * 1.5, dtAvg); const t = now / 1000;
-  if (!battleOn) inviteTick(now); sayTick(now); battleTick(now);
+  if (!battleOn) inviteTick(now); sayTick(now); topicTick(now); battleTick(now);
   if (mode !== 'sleep' && !talking && now - lastEvent > 90000) setMode('sleep', 999);
   modeT -= dt; energy *= Math.exp(-dt / 90);
   if (!talking && yawnT <= 0 && ['idle', 'sit', 'down'].includes(mode) && energy < 0.35 && Math.random() < dt / 30) yawnT = 1.6;

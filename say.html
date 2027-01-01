@@ -27,6 +27,11 @@
 <button id="save">保存して、あおちゃんに送る</button>
 <button id="now">いますぐ1つ言ってもらう</button>
 <div id="state">あおちゃんをさがしています…</div>
+<h1 style="margin-top:6px">今日は何の日・ニュース</h1>
+<p>毎日自動で入れかわります。あおちゃんが順番に話します（バトル中は休みます）。</p>
+<label>話す間かく <select id="tEvery"><option value="5">5分ごと</option><option value="10" selected>10分ごと</option><option value="15">15分ごと</option><option value="30">30分ごと</option><option value="0">止める</option></select></label>
+<button id="tNow" style="background:#fff;color:#4a5fc0;font-size:15px;padding:10px">🗓 いますぐ1つ話してもらう</button>
+<div id="tList" style="font-size:13px;line-height:1.5"></div>
 <h1 style="margin-top:6px">バトルモード</h1>
 <p>TikTok のバトルが始まると、ふつうは自動で戦闘モードになります。ならないときは、ここで切りかえます。</p>
 <div style="display:flex;gap:8px"><button id="bOn" style="flex:1;background:#ff3b3b;color:#fff">🔥 バトル開始</button><button id="bOff" style="flex:1;background:#fff;color:#a33">バトル終了</button></div>
@@ -62,6 +67,20 @@
   const send = m => { try { chan && chan.postMessage(m); } catch {} };
   $('save').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); $('save').textContent = '送りました（' + v.lines.length + '行）'; setTimeout(() => $('save').textContent = '保存して、あおちゃんに送る', 1600); };
   $('now').onclick = () => { const v = collect(); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} send({type: 'say-set', ...v}); send({type: 'say-now'}); };
+  const TKEY = 'aochan2d:topic';
+  try { const t = localStorage.getItem(TKEY); if (t !== null) $('tEvery').value = t; } catch {}
+  $('tEvery').onchange = () => { const every = Number($('tEvery').value); try { localStorage.setItem(TKEY, String(every)); } catch {} send({type: 'topic-set', every}); };
+  $('tNow').onclick = () => send({type: 'topic-now'});
+  async function topics(){
+    const jst = ms => new Date(ms + 9 * 3600000).toISOString().slice(0, 10), now = Date.now();
+    try {
+      const t = await (await fetch('today.json?t=' + now, {cache: 'no-store'})).json();
+      const list = [...((t.days || {})[jst(now)] || []), ...([jst(now), jst(now - 86400000)].includes(t.newsDate) ? t.news || [] : [])];
+      const box = $('tList'); box.textContent = list.length ? '' : '今日の話題はまだ届いていません';
+      list.forEach(x => { const d = document.createElement('div'); d.textContent = '・' + x.text; box.append(d); });
+    } catch { $('tList').textContent = '今日の話題を読めませんでした'; }
+  }
+  topics(); setInterval(topics, 30 * 60000);
   let bOn = null;
   if (chan) chan.onmessage = ev => { const m = ev.data || {}; if (m.type === 'say-here') lastSeen = Date.now(); if (m.type === 'gift-list') seenShow(m); if (m.type === 'battle-state'){ bOn = !!m.on; $('bState').textContent = bOn ? 'いま: 戦闘モード' : 'いま: ふつう'; } };
   let seenKey = '';
