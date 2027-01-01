@@ -57,12 +57,12 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;m
 #pose img,#pose canvas{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;-webkit-user-drag:none}
 #dog .shadow{position:absolute;left:14%;right:14%;bottom:-5px;height:14%;max-height:22px;border-radius:50%;background:rgba(60,40,10,.2);z-index:-1}
 #dog.sleeping #pose{filter:brightness(.94)}
-#dog #pose canvas{transition:opacity .22s}
-#dog.posed #pose canvas{opacity:0}
+#dog #pose canvas{transition:opacity .08s}   /* the picture underneath stays solid while the other fades over it, so the body never turns see-through */
+#dog.posed #pose canvas{opacity:0;transition:opacity .08s .32s}
 #dog.posed #pose>img:not(#poseImg){visibility:hidden}
 #poseImg{position:absolute;inset:0}
 #poseImg[hidden]{display:none}
-#spr{position:absolute;pointer-events:none;opacity:0;transition:opacity .22s}
+#spr{position:absolute;pointer-events:none;opacity:0;transition:opacity .32s ease-in-out}
 #spr.on{opacity:1}
 #spr i{position:absolute;inset:0;background-repeat:no-repeat}
 #spr i.b{opacity:0}
@@ -1057,9 +1057,13 @@ function arrived(){
   if (mode === 'fetch'){ ball.held = true; pickTarget(); setMode('back', 99); return; }
   if (mode === 'back'){ ball.held = false; ball.t = 0; ball.y = ball.floor = pos.y; ball.vy = -260; setMode('sit', 3); hearts(3); return; }
   if (mode === 'sniff'){ pickTarget(true); return; }
-  setMode(Math.random() < 0.3 ? 'sit' : 'idle', 2 + Math.random() * 3);
+  setMode(Math.random() < (CALM ? 0.45 : 0.3) ? 'sit' : 'idle', rest(2, 3));
 }
 // energy goes up with taps, comments and gifts in the chat, and slowly back down
+// ?calm=1 (the default, Jan 1 2027): long rests, slow walks, little running. calm=2 rests longer still, calm=0 is the old lively way
+const CALM = clamp(Number(Q.get('calm') ?? 1) || 0, 0, 3);
+const rest = (a, b) => (a + Math.random() * b) * (CALM ? 1 + CALM * 0.9 : 1);
+let lastLively = -1e9;   // when it last ran, danced or jumped on its own
 let energy = 0.4, joyT = 0, yawnT = 0, curiousT = 0;
 const joy = n => { joyT = Math.max(joyT, n); };
 const pep = n => { energy = clamp(energy + n, 0, 1); };
@@ -1068,19 +1072,22 @@ function autonomous(){
   const h = new Date().getHours(), night = h >= 23 || h < 5, e = energy;
   const fav = hereList().reduce((m, v)=>Math.max(m, levelOf(affection(v))), 0) / 5;
   const R = Math.random;
+  // lively moves are rare when calm, and never come close together
+  const now = performance.now(), L = CALM ? (now - lastLively > 40000 * CALM ? 0.35 / CALM : 0) : 1;
+  const lively = f => () => { lastLively = now; f(); };
   const opts = [
-    [30, ()=>{ pickTarget(); setMode('walk', 99); }],
-    [12 + (1 - e) * 10, ()=>setMode('sit', 3 + R() * 3)],
-    [12, ()=>{ pickTarget(true); setMode('sniff', 3 + R() * 3); }],
-    [8 + (1 - e) * 12 + (night ? 10 : 0), ()=>setMode('down', 4 + R() * 4)],
-    [3 + fav * 6, ()=>setMode('roll', 2.5)],
-    [2 + e * 16, ()=>zoomies()],
-    [fav * 8 + e * 5, ()=>setMode('dance', 2.5 + R() * 2)],
-    [e * 6, ()=>{ setMode('idle', 1.5); jump(); }],
+    [CALM ? 65 : 30, ()=>{ pickTarget(); setMode('walk', 99); }],
+    [12 + (1 - e) * 10, ()=>setMode('sit', rest(3, 3))],
+    [CALM ? 8 : 12, ()=>{ pickTarget(true); setMode('sniff', 3 + R() * 3); }],
+    [8 + (1 - e) * 12 + (night ? 10 : 0), ()=>setMode('down', rest(4, 4))],
+    [(3 + fav * 6) * L, lively(()=>setMode('roll', 2.5))],
+    [(2 + e * 16) * L, lively(()=>zoomies())],
+    [(fav * 8 + e * 5) * L, lively(()=>setMode('dance', 2.5 + R() * 2))],
+    [e * 6 * L, lively(()=>{ setMode('idle', 1.5); jump(); })],
     [performance.now() - lastEvent > 30000 ? (1 - e) * 5 + (night ? 12 : 0) : 0, ()=>setMode('sleep', 8 + R() * 8)],
-    [3 + e * 8, ()=>{ setMode('bow', 1.2); setTimeout(()=>{ if (mode === 'bow' && R() < 0.6) zoomies(); }, 1100); }],
+    [(3 + e * 8) * L, lively(()=>{ setMode('bow', 1.2); setTimeout(()=>{ if (mode === 'bow' && R() < 0.6) zoomies(); }, 1100); })],
     [clipOk.turn ? 6 : 0, ()=>setMode('look', clipLen('turn'))],
-    [10, ()=>setMode('idle', 2 + R() * 3)]
+    [CALM ? 20 : 10, ()=>setMode('idle', rest(2, 3))]
   ];
   let r = R() * opts.reduce((a, o)=>a + o[0], 0);
   for (const [w, f] of opts){ r -= w; if (r <= 0){ f(); return; } }
@@ -1093,7 +1100,8 @@ let last = performance.now(), runFrame = 0, dtAvg = 1 / 60, rpos = null;   // dt
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- body motion: every pose change eases with springs instead of snapping ----
 const body = {rot:0, sx:1, sy:1, ty:0, ox:.5, oy:1}, bodyV = {rot:0, sx:0, sy:0, ty:0, ox:0, oy:0};
-const vel = {x:0, y:0};
+const vel = {x:0, y:0}, aim = {x:0, y:0};   // aim: the wished speed, itself eased, so starts, stops and turns have no corners
+let poseMix = 1;
 const legNow = [0, 0, 0, 0];
 let gait = 0, faceVis = 1, shakeT = 0, wiggleT = 0, perkT = 0, jumps = 0, jumpClock = -1, jumpY = 0;
 function springTo(tg, dt, k){
@@ -1137,23 +1145,28 @@ function tick(now){
   if (MOVING.has(mode)){
     const dx = target.x - pos.x, dy = target.y - pos.y, d = Math.hypot(dx, dy);
     if (mode === 'run') runSpeed += ((2.4 + Math.sin(now / 700) * 0.9) - runSpeed) * Math.min(1, dt * 3);
-    const k = {walk: 1, goto: 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: 0.3, flee: 3}[mode];
+    const k = {walk: CALM ? 0.72 : 1, goto: CALM ? 1.4 : 1.7, run: runSpeed, fetch: 2.6, back: 1.9, sniff: CALM ? 0.24 : 0.3, flee: 3}[mode];
     want = base * k;
-    const slowR = mode === 'run' ? 0 : s * 1.1;
-    if (slowR && d < slowR) want *= Math.max(0.2, d / slowR);
+    const slowR = mode === 'run' ? 0 : s * (CALM ? 0.6 : 1.1);
+    if (slowR && d < slowR) want *= Math.max(CALM ? 0.3 : 0.2, d / slowR);
     if (d > 0.01) dir = {x: dx / d, y: dy / d};
-    if (d < (mode === 'run' ? s * runTol : Math.max(5, Math.hypot(vel.x, vel.y) * dt * 2))) arrived();
+    if (d < (mode === 'run' ? s * runTol : Math.max(CALM ? Math.max(8, s * 0.06) : 5, Math.hypot(vel.x, vel.y) * dt * 2))) arrived();
     if (mode === 'sniff' && modeT <= 0) setMode('idle', 1.5);
   } else if (modeT <= 0 && !talking){
     autonomous();
   }
   const acc = mode === 'run' || mode === 'fetch' ? 3.8 : 2.6;   // a little softer starts and turns
-  if (want > 0){ vel.x += (dir.x * want - vel.x) * Math.min(1, acc * dt); vel.y += (dir.y * want - vel.y) * Math.min(1, acc * dt); }
+  if (CALM && mode !== 'flee'){
+    const ka = 1 - Math.exp(-dt * (want > 0 ? acc * 2 : 9)), kv = 1 - Math.exp(-dt * (want > 0 ? acc * 2 : 9));
+    aim.x += (dir.x * want - aim.x) * ka; aim.y += (dir.y * want - aim.y) * ka;
+    vel.x += (aim.x - vel.x) * kv; vel.y += (aim.y - vel.y) * kv;
+  }
+  else if (want > 0){ vel.x += (dir.x * want - vel.x) * Math.min(1, acc * dt); vel.y += (dir.y * want - vel.y) * Math.min(1, acc * dt); }
   else { const f = Math.exp(-dt * 5); vel.x *= f; vel.y *= f; }
   pos.x += vel.x * dt; pos.y += vel.y * dt;
   const sp = Math.hypot(vel.x, vel.y);
   if (Math.abs(vel.x) > 14) face = vel.x > 0 ? 1 : -1;
-  faceVis += (face - faceVis) * Math.min(1, dt * 7);   // turning around takes a moment, not a snap
+  faceVis += (face - faceVis) * Math.min(1, dt * (CALM ? 6 : 7));   // turning around takes a moment, not a snap
   // gait: the bounce follows the distance walked, so feet and speed match
   const ratio = sp / base, runness = clamp((ratio - 1.3) / 0.9, 0, 1), walkness = clamp(ratio * 1.4, 0, 1);
   gait += sp * dt / Math.max(20, s * (0.42 + runness * 0.3)) * Math.PI;
@@ -1186,10 +1199,12 @@ function tick(now){
   const poseEl = $('pose');
   if (poseEl){
     const posed = dogEl.classList.contains('posed');
-    if (dogEl.classList.contains('clip')){ poseEl.style.transform = 'none'; } else {
+    const onClip = dogEl.classList.contains('clip'); poseMix = CALM ? poseMix + ((onClip ? 0 : 1) - poseMix) * (1 - Math.exp(-dt * 10)) : onClip ? 0 : 1;   // the photo's tilt fades with the picture, no snap
+    if (onClip && poseMix < 0.01){ poseEl.style.transform = 'none'; } else {
     poseEl.style.transformOrigin = `${(body.ox * 100).toFixed(1)}% ${(body.oy * 100).toFixed(1)}%`;
     poseEl.style.transform = posed ? `translateY(${(body.ty * 100).toFixed(2)}%) scale(${jo.sx.toFixed(3)},${jo.sy.toFixed(3)})`
       : `translateY(${(body.ty * 100).toFixed(2)}%) rotate(${body.rot.toFixed(2)}deg) scale(${(body.sx * jo.sx).toFixed(3)},${(body.sy * jo.sy).toFixed(3)})`;
+    if (CALM && (onClip || (!posed && poseMix < 0.99))){ const m = poseMix; poseEl.style.transform = `translateY(${(body.ty * m * 100).toFixed(2)}%) rotate(${(body.rot * m).toFixed(2)}deg) scale(${(1 + (body.sx * jo.sx - 1) * m).toFixed(3)},${(1 + (body.sy * jo.sy - 1) * m).toFixed(3)})`; }
     }
   }
   if (avatar && avatar.setLegs){
@@ -1263,7 +1278,7 @@ function clipNote(){ const el = $('clipNote'); if (el) el.textContent = '動画�
 function clipWanted(sp, base){
   if (customImg || OTHER_IMG) return '';
   if (sprJumpT >= 0) return 'jump';
-  if (MOVING.has(mode) && mode !== 'sniff' && clipOk.run){
+  if (MOVING.has(mode) && mode !== 'sniff' && !(CALM && mode === 'walk') && clipOk.run){   // a calm walk steps with the photo's legs; the strip is a gallop
     // hysteresis so it doesn't flicker between the strip and the photo when starting or stopping
     clipRun = sp > base * (clipRun ? 0.18 : 0.3); if (clipRun) return 'run';
   } else clipRun = false;
