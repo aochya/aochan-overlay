@@ -1,10 +1,10 @@
 {
- "updated": "2027-01-01T12:45:00+09:00",
+ "updated": "2027-01-01T12:57:03+09:00",
  "days": {
   "2027-01-01": [
    {
     "text": "今日は元日わん！あけましておめでとうわん！みんな、初詣は行ったわん？",
-    "src": "https://dic.nicovideo.jp/a/1%E6%9C%881%E6%97%A5"
+    "src": "https://zatsuneta.com/category/anniversary01.html"
    },
    {
     "text": "2027年はひつじ年わん！あおちゃんも、ひつじさんみたいにもふもふわん",
@@ -24,34 +24,54 @@
   "2027-01-03": [
    {
     "text": "今日はひとみの日わん！「ひと・み」のごろ合わせなんだって。あおちゃんのおめめも見てわん",
-    "src": "https://dic.nicovideo.jp/a/1%E6%9C%883%E6%97%A5"
+    "src": "https://dic.nicovideo.jp/t/a/%E8%A8%98%E5%BF%B5%E6%97%A5%E3%81%AE%E4%B8%80%E8%A6%A7"
    },
    {
-    "text": "今日で三が日もおしまいわん。みんな、ゆっくりできたわん？",
-    "src": "https://dic.nicovideo.jp/a/1%E6%9C%883%E6%97%A5"
+    "text": "今日の夜ふけから4日の明け方は、しぶんぎ座流星群のチャンスわん！何をお願いするわん？",
+    "src": "https://uchuryoko.jp/meteor-shower/quadrantids/"
    }
   ],
   "2027-01-04": [
    {
     "text": "今日は仕事始めの人が多い日わん！お仕事の人、えらいわん、おつかれさまわん",
-    "src": "https://dic.nicovideo.jp/t/a/1%E6%9C%884%E6%97%A5"
+    "src": "https://zatsuneta.com/category/anniversary01.html"
+   },
+   {
+    "text": "今日は石の日わん！「い・し」で1月4日わん。きれいな石、ひろったことあるわん？",
+    "src": "https://zatsuneta.com/category/anniversary01.html"
    }
   ],
   "2027-01-05": [
    {
     "text": "今日は囲碁の日わん！「い・ご」のごろ合わせわん。やったことある人いるわん？",
     "src": "https://dic.nicovideo.jp/t/a/%E8%A8%98%E5%BF%B5%E6%97%A5%E3%81%AE%E4%B8%80%E8%A6%A7"
+   },
+   {
+    "text": "今日はいちごの日でもあるわん！いちごは、そのまま派？それとも練乳派わん？",
+    "src": "https://dic.nicovideo.jp/t/a/%E8%A8%98%E5%BF%B5%E6%97%A5%E3%81%AE%E4%B8%80%E8%A6%A7"
+   },
+   {
+    "text": "今日は小寒わん。寒さがきびしくなるころわん。あったかくしてすごしてわん",
+    "src": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou272.html"
    }
   ],
   "2027-01-06": [
    {
     "text": "今日は色の日わん！「い・ろ」のごろ合わせわん。みんなの好きな色はなにわん？",
     "src": "https://dic.nicovideo.jp/t/a/%E8%A8%98%E5%BF%B5%E6%97%A5%E3%81%AE%E4%B8%80%E8%A6%A7"
+   },
+   {
+    "text": "今日はケーキの日でもあるわん！みんなの好きなケーキを教えてわん！",
+    "src": "https://zatsuneta.com/category/anniversary01.html"
    }
   ],
   "2027-01-07": [
    {
     "text": "今日は七草の日わん！七草がゆ、食べたわん？",
+    "src": "https://zatsuneta.com/category/anniversary01.html"
+   },
+   {
+    "text": "今日は爪切りの日でもあるわん！あおちゃんは爪切り、ちょっぴりドキドキわん",
     "src": "https://zatsuneta.com/category/anniversary01.html"
    }
   ]
@@ -59,16 +79,24 @@
  "newsDate": "2027-01-01",
  "news": [
   {
-   "text": "元日の朝、池袋のサンシャイン60から、雲のすきまに初日の出が見えたんだってわん！",
-   "src": "https://news.yahoo.co.jp/articles/61f0afc0b536dd676cbd71c3a86752629b32c256"
+   "text": "埼玉県こども動物自然公園で、オオカンガルーの赤ちゃんが顔を出したんだってわん！会いたいわん",
+   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
   },
   {
-   "text": "大阪の天王寺動物園のキリン、ハルカスちゃんは1月1日生まれなんだってわん！おめでとわん！",
-   "src": "https://www.tennojizoo.jp/blog/50135/"
+   "text": "しぶんぎ座流星群は、1月4日の明け方が見ごろわん！月明かりも少なめなんだってわん",
+   "src": "https://uchuryoko.jp/meteor-shower/quadrantids/"
   },
   {
-   "text": "日本海側や内陸は大雪に気をつけてって、お天気のニュースで言ってたわん。あったかくしてわん",
-   "src": "https://news.yahoo.co.jp/articles/61f0afc0b536dd676cbd71c3a86752629b32c256"
+   "text": "浜松市動物園では、1月3日にヤマアラシのおみくじチャレンジがあるわん！何が出るかなわん？",
+   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
+  },
+  {
+   "text": "福岡市動物園は1月2日から営業で、初日はお年玉イベントがあるんだってわん！",
+   "src": "https://zooinfo.pastelring.com/2026/12/20261231.html"
+  },
+  {
+   "text": "名古屋の東山動植物園のコアラ、てんむすちゃんは1月10日が誕生日わん！おいしそうな名前わん",
+   "src": "https://times.abema.tv/articles/-/10300948"
   }
  ]
 }
