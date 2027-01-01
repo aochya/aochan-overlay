@@ -1238,7 +1238,7 @@ function tick(now){
   showPoseImage();
   placeBubble(s, jumpY);
   placePlate(s);
-  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updateDaruma(dt); updateCarol(dt); updateBravo(dt); updateIce(dt); updateKuji(dt); updatePals(dt);
+  updateBall(dt); updateTreats(dt); updateDaifuku(dt); updateDonut(dt); updateRose(dt); updateFish(dt); updateGramps(dt); updateNy(dt); updateDaruma(dt); updateCarol(dt); updateBravo(dt); cmdTick(); updateIce(dt); updateKuji(dt); updatePals(dt);
   drawAvatar(dt, now);
   requestAnimationFrame(tick);
 }
@@ -1720,15 +1720,30 @@ const CMDS = [
   {k:'heart', label:'ハート',   re:/ハートだして|ハート出して|ハートちょうだい|ハートください/, go:()=>{ setMode('idle', 2.4); hearts(20); joy(3); }, line:['ハートいっぱいあげるわん！', 'だいすきのハートわん！']},
   {k:'shake', label:'ぶるぶる', re:/ぶるぶる|ブルブル|ぷるぷる/, go:()=>{ setMode('idle', 2); wiggleT = 2.5; jump(1); }, line:['ぶるぶるぶる〜！', 'ぶるぶる！すっきりわん']}
 ];
-const findCmd = text => { const t = String(text || '').replace(/\s/g, ''); return t.length <= 30 ? CMDS.find(c=>c.re.test(t)) : null; };
+// a comment is compared in several spellings, so おて・お手・オテ・ｵﾃ・「おて！🐾」 all count
+const kanaH = t => t.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const kanaK = t => t.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const findCmd = text => {
+  const t = String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\u3000]/g, '');
+  if (!t || t.length > 40) return null;
+  const bare = t.replace(/[\p{P}\p{S}]/gu, '');   // emoji and marks round the word
+  const vs = [t, bare, kanaH(t), kanaH(bare), kanaK(t), kanaK(bare)];
+  return CMDS.find(c => vs.some(x => c.re.test(x))) || null;
+};
 let lastCmd = 0; const cmdAt = {};
-const CMD_GAP = 1.5, CMD_SAME = 4, CMD_PERSON = 5;   // seconds: any command / same command / same person
-function runCmd(c, v, fromStreamer){
+const CMD_GAP = 1, CMD_SAME = 2.5, CMD_PERSON = 3;   // seconds: any command / same command / same person
+// a command that comes during a gift show or a wait isn't dropped: the newest one waits (up to 10 s) and runs as soon as it can
+let cmdPending = null;
+function cmdTick(){
+  if (!cmdPending) return;
+  if (Date.now() - cmdPending.at > 10000){ cmdPending = null; return; }
+  const p = cmdPending; cmdPending = null; runCmd(p.c, p.v, p.fs, p.at);
+}
+function runCmd(c, v, fromStreamer, waitedSince){
   const now = Date.now();
-  if (!fromStreamer){
-    if (now - lastCmd < CMD_GAP * 1000 || now - (cmdAt[c.k] || 0) < CMD_SAME * 1000 || (v && now - (v.lastCmd || 0) < CMD_PERSON * 1000)) return false;
-    if (v) v.lastCmd = now;
-  }
+  const cool = !fromStreamer && (now - lastCmd < CMD_GAP * 1000 || now - (cmdAt[c.k] || 0) < CMD_SAME * 1000 || (v && now - (v.lastCmd || 0) < CMD_PERSON * 1000));
+  if (cool || showBusy()){ cmdPending = {c, v, fs: fromStreamer, at: waitedSince || now}; return true; }
+  if (!fromStreamer && v) v.lastCmd = now;
   lastCmd = now; cmdAt[c.k] = now; wake();
   if (mode === 'sleep' && c.k !== 'sleep') setMode('idle', 1);
   c.go(); if (v) setTimeout(()=>palPoke(v, 'cmd'), 600);
