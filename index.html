@@ -861,7 +861,7 @@ function sitPlop(){   // sitting down: the body squashes onto the floor and a li
     p.style.left = (pos.x + side * s * (0.12 + Math.random() * 0.18)) + 'px'; p.style.top = (pos.y - 10) + 'px';
     p.style.setProperty('--dx', (side * (20 + Math.random() * 30)) + 'px'); host.append(p); setTimeout(()=>p.remove(), 750); }
 }
-function stamp(text, who){   // a big label over あおちゃん: who asked, and which command it did
+function stamp(text, who, secs){   // a big label over あおちゃん: who asked, and which command it did
   document.querySelectorAll('.stamp,.invite').forEach(x=>x.remove());
   const st = document.createElement('div'); st.className = 'stamp';
   if (who){ const sm = document.createElement('small'); sm.textContent = who + 'の'; st.append(sm, document.createElement('br')); }
@@ -869,7 +869,8 @@ function stamp(text, who){   // a big label over あおちゃん: who asked, and
   const s = size(); st.style.top = (pos.y - s * 1.05) + 'px'; st.style.fontSize = Math.round(clamp(s * 0.13, 20, 72)) + 'px';
   host.append(st);
   const half = st.offsetWidth / 2 + 8; st.style.left = clamp(pos.x, half, Math.max(half, W() - half)) + 'px';   // keep it on screen
-  setTimeout(()=>st.remove(), 2300);
+  const ms = secs ? Math.max(2300, secs * 1000) : 2300; if (secs) st.style.animationDuration = (ms / 1000) + 's';
+  setTimeout(()=>st.remove(), ms);
 }
 // nothing happening for a while: あおちゃん calls out to newcomers, big (?invite=seconds of quiet, 0 = off)
 // Dec 31: every INVITE seconds whatever else is going on (taps never stop on a live), unless あおちゃん is talking or in a gift show (?invite=50, 0 = off)
@@ -1309,6 +1310,11 @@ function clipTick(dt, sp, base){
     if (b < 0){ fp = clipT * c.fps; f = Math.floor(fp); f2 = Math.min(HOLD, f + 1); }
     else { const w = b % 3.4; fp = HOLD; f = f2 = w < 3.1 ? HOLD : HOLD + Math.round(Math.sin((w - 3.1) / 0.3 * Math.PI) * 3); }
   }
+  else if (k === 'paw' && n > 12){
+    const PEAK = 7, b = clipT - PEAK / c.fps;
+    if (b < 0){ fp = clipT * c.fps; f = Math.floor(fp); f2 = Math.min(PEAK, f + 1); }
+    else { fp = PEAK; f = f2 = Math.floor(b / 0.45) % 2 ? PEAK - 1 : PEAK; }   // the raised paw bobs a little: 「はい、おて！」
+  }
   else if (c.loop === 'pingpong'){ fp = clipT * c.fps; f = pp(Math.floor(fp)); f2 = pp(Math.floor(fp) + 1); }
   else { fp = Math.min(n - 1, clipT * c.fps); f = Math.floor(fp); f2 = Math.min(n - 1, f + 1); }
   const mix = reduce ? 0 : fp - Math.floor(fp);
@@ -1685,9 +1691,9 @@ const STREAMER = [
 function mockStreamer(text){ for (const [re, lines] of STREAMER) if (re.test(text)) return rnd(lines); return rnd(['うんうん、ご主人の話たのしいわん', 'そうなんだ！さすがご主人わん', 'わんわん！{me}もそう思うわん']).replace(/\{me\}/g, me()); }
 // ---------- commands: viewers and the streamer can tell あおちゃん what to do ----------
 const CMDS = [
-  {k:'sit',   label:'おすわり', re:/おすわり|お座り|すわって|座って|すわれ|おすわ/, go:()=>{ if (MOVING.has(mode)) target.x = pos.x; setMode('sit', 7); }, line:['おすわり！', 'おすわりできたわん！']},
-  {k:'down',  label:'ふせ',     re:/ふせ|伏せ/, go:()=>setMode('down', 6), line:['ふせ！', 'ふせ、できたわん']},
-  {k:'paw',   label:'おて',     re:/おて|お手|おかわり/, go:()=>setMode('paw', 2.6), line:['おて！', 'はい、おてわん！']},
+  {k:'sit',   label:'おすわり', re:/おすわり|お座り|すわって|座って|すわれ|おすわ/, go:()=>{ if (MOVING.has(mode)) target.x = pos.x; setMode('sit', 7); }, hold: 7, line:['おすわり！', 'おすわりできたわん！']},
+  {k:'down',  label:'ふせ',     re:/ふせ|伏せ/, go:()=>{ if (MOVING.has(mode)) target.x = pos.x; setMode('down', 6); }, hold: 6, line:['ふせ！', 'ふせ、できたわん']},
+  {k:'paw',   label:'おて',     re:/おて|お手|おかわり/, go:()=>{ if (MOVING.has(mode)) target.x = pos.x; setMode('paw', 4); }, hold: 4, line:['おて！', 'はい、おてわん！']},
   {k:'spin',  label:'くるくる', re:/まわって|回って|くるくる|ぐるぐる|まわれ/, go:()=>tailChase(), line:['くるくる〜！', 'まわるわん！']},
   {k:'jump',  label:'ジャンプ', re:/ジャンプ|じゃんぷ|とんで|跳んで|ぴょん/, go:()=>{ setMode('idle', 2.4); jump(3); }, line:['ぴょーん！', 'えいっ！']},
   {k:'come',  label:'おいで',   re:/おいで|こっちおいで|こっち来て|こっちきて|カモン/, go:()=>goTo(W() / 2, (floorTop() + floorBot()) / 2), line:['はーい！いま行くわん！']},
@@ -1707,7 +1713,7 @@ const CMDS = [
   {k:'ok',    label:'よし',     re:/^よし[!！]*$|^ok[!！]*$|^オッケー/i, go:()=>{ setMode('idle', 2.4); jump(2); joy(3); hearts(6); }, line:['やったー！わん！', 'よしっ！']},
   {k:'banzai', label:'ばんざい', re:/ばんざい|バンザイ|万歳/, go:()=>{ setMode('idle', 2.6); jump(3); hearts(10, true); }, line:['ばんざーい！', 'わーい！ばんざいわん！']},
   {k:'pet',   label:'なでなで', re:/なでなで|ナデナデ|よしよし|なでて/, go:()=>{ setMode('down', 3.5); joy(3); hearts(8); }, line:['えへへ、きもちいいわん…', 'もっとなでてわん'] },
-  {k:'hi5',   label:'ハイタッチ', re:/ハイタッチ|はいたっち|タッチ/, go:()=>setMode('paw', 2.2), line:['ハイタッチ！いえーい！', 'たっち！わん！']},
+  {k:'hi5',   label:'ハイタッチ', re:/ハイタッチ|はいたっち|タッチ/, go:()=>{ if (MOVING.has(mode)) target.x = pos.x; setMode('paw', 3); }, hold: 3, line:['ハイタッチ！いえーい！', 'たっち！わん！']},
   {k:'hug',   label:'だっこ',   re:/だっこ|抱っこ|ぎゅー|ハグ/, go:()=>{ goTo(W() / 2, (floorTop() + floorBot()) / 2); hearts(12); }, line:['だっこ！？いま行くわん！', 'ぎゅーってしてわん！']},
   {k:'heart', label:'ハート',   re:/ハートだして|ハート出して|ハートちょうだい|ハートください/, go:()=>{ setMode('idle', 2.4); hearts(20); joy(3); }, line:['ハートいっぱいあげるわん！', 'だいすきのハートわん！']},
   {k:'shake', label:'ぶるぶる', re:/ぶるぶる|ブルブル|ぷるぷる/, go:()=>{ setMode('idle', 2); wiggleT = 2.5; jump(1); }, line:['ぶるぶるぶる〜！', 'ぶるぶる！すっきりわん']}
@@ -1724,7 +1730,8 @@ function runCmd(c, v, fromStreamer){
   lastCmd = now; cmdAt[c.k] = now; wake();
   if (mode === 'sleep' && c.k !== 'sleep') setMode('idle', 1);
   c.go(); if (v) setTimeout(()=>palPoke(v, 'cmd'), 600);
-  stamp(c.label + '！', v ? String(v.name).slice(0, 12) + 'さん' : '');   // big on screen: 「○○さんの おすわり！」
+  stamp((c.hold ? '🐾' : '') + c.label + '！', v ? String(v.name).slice(0, 12) + 'さん' : '', c.hold);   // a pose (おすわり・ふせ・おて) keeps its label up while it is held
+  if (c.hold){ setTimeout(sitPlop, 150); hearts(4); }   // a small squash and a puff, so the change of pose shows   // big on screen: 「○○さんの おすわり！」
   const say = rnd(c.line);
   const l = lvOf(v);
   const fixed = isVip(v) ? fill(rnd(T_OWNER.cmd), v) : v && l >= 2 && Math.random() < 0.6 ? callName(v, l) + '、' + say : say;
